@@ -1,0 +1,21 @@
+# docker compose -f docker/compose.yaml up sim        # mock cell + RViz on Linux (X11)
+# docker compose -f docker/compose.yaml run --rm test # full build + test suite
+services:
+  sim:
+    build: {context: .., dockerfile: docker/Dockerfile}
+    image: kr3:humble
+    network_mode: host
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    command: ros2 launch kr3_bringup cell.launch.xml mode:=mock rviz:=true
+  test:
+    image: kr3:humble
+    build: {context: .., dockerfile: docker/Dockerfile}
+    network_mode: host
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-43}
+    command: bash -c "cd /ws && colcon test --event-handlers console_direct- ; colcon test-result --verbose"

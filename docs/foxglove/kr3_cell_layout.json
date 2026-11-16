@@ -1,0 +1,56 @@
+{
+  "configById": {
+    "3D!kr3arm": {
+      "cameraState": {"distance": 1.6, "perspective": true, "phi": 60, "thetaOffset": 45, "targetOffset": [0.2, 0, 0.3], "target": [0, 0, 0], "targetOrientation": [0, 0, 0, 1], "fovy": 45, "near": 0.01, "far": 50},
+      "followMode": "follow-none",
+      "scene": {"enableStats": false},
+      "transforms": {},
+      "topics": {},
+      "layers": {
+        "grid": {"visible": true, "layerId": "foxglove.Grid", "frameId": "world", "size": 2, "divisions": 20, "lineWidth": 1, "color": "#248eff80", "position": [0, 0, 0], "rotation": [0, 0, 0], "order": 1},
+        "kr3urdf": {"visible": true, "layerId": "foxglove.Urdf", "sourceType": "topic", "topic": "/robot_description", "order": 2}
+      },
+      "publish": {"type": "point", "poseTopic": "/move_base_simple/goal", "pointTopic": "/clicked_point", "poseEstimateTopic": "/initialpose"},
+      "imageMode": {}
+    },
+    "Plot!a1cmdmeas": {
+      "title": "A1: commanded vs measured [rad]",
+      "paths": [
+        {"value": "/joint_trajectory_controller/controller_state.reference.positions[0]", "enabled": true, "timestampMethod": "receiveTime", "label": "commanded"},
+        {"value": "/joint_trajectory_controller/controller_state.feedback.positions[0]", "enabled": true, "timestampMethod": "receiveTime", "label": "measured"}
+      ],
+      "showXAxisLabels": true, "showYAxisLabels": true, "showLegend": true, "legendDisplay": "floating", "showPlotValuesInLegend": false, "isSynced": true, "xAxisVal": "timestamp", "sidebarDimension": 240
+    },
+    "Plot!trackerr": {
+      "title": "Tracking error, all axes [rad] (the ~31 ms dead time x velocity)",
+      "paths": [
+        {"value": "/joint_trajectory_controller/controller_state.error.positions[0]", "enabled": true, "timestampMethod": "receiveTime", "label": "A1"},
+        {"value": "/joint_trajectory_controller/controller_state.error.positions[1]", "enabled": true, "timestampMethod": "receiveTime", "label": "A2"},
+        {"value": "/joint_trajectory_controller/controller_state.error.positions[2]", "enabled": true, "timestampMethod": "receiveTime", "label": "A3"},
+        {"value": "/joint_trajectory_controller/controller_state.error.positions[3]", "enabled": true, "timestampMethod": "receiveTime", "label": "A4"},
+        {"value": "/joint_trajectory_controller/controller_state.error.positions[4]", "enabled": true, "timestampMethod": "receiveTime", "label": "A5"},
+        {"value": "/joint_trajectory_controller/controller_state.error.positions[5]", "enabled": true, "timestampMethod": "receiveTime", "label": "A6"}
+      ],
+      "showXAxisLabels": true, "showYAxisLabels": true, "showLegend": true, "legendDisplay": "floating", "showPlotValuesInLegend": false, "isSynced": true, "xAxisVal": "timestamp", "sidebarDimension": 240
+    },
+    "StateTransitions!cellmode": {
+      "paths": [{"value": "/cell/status.mode", "timestampMethod": "receiveTime", "label": "cell mode"}],
+      "isSynced": true
+    },
+    "RawMessages!status": {"diffEnabled": false, "diffMethod": "custom", "diffTopicPath": "", "showFullMessageForDiff": false, "topicPath": "/cell/status"}
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {"speed": 1},
+  "layout": {
+    "first": "3D!kr3arm",
+    "second": {
+      "first": {"first": "Plot!a1cmdmeas", "second": "Plot!trackerr", "direction": "column", "splitPercentage": 50},
+      "second": {"first": "StateTransitions!cellmode", "second": "RawMessages!status", "direction": "row", "splitPercentage": 60},
+      "direction": "column",
+      "splitPercentage": 75
+    },
+    "direction": "row",
+    "splitPercentage": 45
+  }
+}

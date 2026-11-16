@@ -1,0 +1,11 @@
+# Welding / dispensing cell: welding table with a fixture and a 6 mm test plate.
+# The plate sits at x = 0.40 m so the wrist stays well away from the A5 = 0 singularity
+# (closer to the base the elbow folds and the forearm aligns with the torch axis).
+# PLACEHOLDER dimensions: replace with the measured fixture in P4.
+frame: world
+fixtures:
+  - {id: table, type: box, size: [1.00, 0.80, 0.04], position: [0.20, 0.0, -0.02]}
+  - {id: back_wall, type: box, size: [0.02, 0.80, 0.80], position: [-0.32, 0.0, 0.40]}
+  - {id: weld_fixture, type: box, size: [0.16, 0.16, 0.03], position: [0.40, 0.0, 0.015]}
+  - {id: test_plate, type: box, size: [0.12, 0.12, 0.006], position: [0.40, 0.0, 0.033]}
+objects: []

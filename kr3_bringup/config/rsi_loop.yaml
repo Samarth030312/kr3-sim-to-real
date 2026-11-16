@@ -1,0 +1,12 @@
+# RSI levels (mode:=rsisim, mode:=real): the KR C4 is the clock. controller_manager runs a
+# 1 ms grid, so its sleep_until is always shorter than the 4 ms RSI cycle: read() is already
+# blocking on the socket when the state packet arrives and the reply leaves at once, whatever
+# the phase and drift between the controller's clock and this PC (ROS-Industrial's
+# kuka_rsi_hw_interface has no sleep at all, same effect).
+#
+# Loaded after ros2_controllers_<mode>.yaml with the node name: a plain <param name="update_rate">
+# in the launch file is a /** wildcard and loses against the node-specific 250 Hz in that file
+# (measured: C05 E610, controller_manager stayed at 250 Hz, reply latency p99 3.4 ms).
+controller_manager:
+  ros__parameters:
+    update_rate: 1000

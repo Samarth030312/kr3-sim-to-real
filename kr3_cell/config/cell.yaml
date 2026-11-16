@@ -1,0 +1,33 @@
+# Cell model (roadmap P4: measure table, walls and fixtures; +-5 mm is enough for collision).
+# All poses in the 'world' frame = robot base_link (robot mounted at the table origin).
+# PLACEHOLDER dimensions: replace with your tape/caliper measurements in P4.
+frame: world
+
+fixtures:          # static collision geometry
+  - id: table
+    type: box
+    size: [1.00, 0.80, 0.04]
+    position: [0.20, 0.0, -0.02]
+  - id: back_wall
+    type: box
+    size: [0.02, 0.80, 0.80]
+    position: [-0.32, 0.0, 0.40]
+  - id: tray
+    type: box
+    size: [0.16, 0.40, 0.005]
+    position: [0.32, 0.0, 0.0025]
+
+objects:           # pickable objects with known poses (no perception in this window)
+                   # resting 1 mm above the surface so MoveIt never starts a lift in contact
+  - id: block_1
+    type: box
+    size: [0.03, 0.03, 0.05]
+    position: [0.32, -0.12, 0.031]
+  - id: block_2
+    type: box
+    size: [0.03, 0.03, 0.05]
+    position: [0.32, 0.0, 0.031]
+  - id: block_3
+    type: cylinder
+    size: [0.05, 0.014]      # [height, radius]
+    position: [0.32, 0.12, 0.031]

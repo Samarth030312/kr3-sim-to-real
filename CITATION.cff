@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or its data, please cite it as below."
+title: "KR3 sim-to-real: a simulation-first ROS 2 cell for the KUKA KR 3 R540"
+authors:
+  - family-names: "Bankar"
+    given-names: "Samarth"
+    affiliation: "Ahmedabad University"
+repository-code: "https://github.com/Samarth030312/kr3-sim-to-real"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-11-16"
+keywords:
+  - ROS 2
+  - KUKA
+  - RSI
+  - digital twin
+  - sim-to-real
+  - ros2_control
+  - MoveIt 2
+  - Gazebo

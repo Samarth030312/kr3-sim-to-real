@@ -1,0 +1,30 @@
+<!-- L1: Gazebo Fortress hosts the controller manager (ign_ros2_control plugin in the xacro).
+     Needs ros-humble-ros-gz and ros-humble-ign-ros2-control (docker target sim-gz). -->
+<launch>
+  <arg name="robot_description"/>
+  <arg name="controllers"/>
+  <!-- Gazebo resolves the URDF's package:// meshes as model://<pkg>/...: the parent of each
+       package's share directory must be on the resource path, else links have no collision
+       geometry (they pass through each other and through the parts to pick). -->
+  <set_env name="IGN_GAZEBO_RESOURCE_PATH"
+           value="$(find-pkg-share kr3_description)/..:$(find-pkg-share kr3_gripper_sim)/..:$(find-pkg-share kr3_cell)/..:$(env IGN_GAZEBO_RESOURCE_PATH '')"/>
+  <arg name="gz_gui" default="true"/>
+  <arg name="contact" default="false"/>  <!-- grasp:=contact: held parts stay physics bodies (ADR-0008) -->
+  <!-- gz_gui:=false runs the physics server only (experiments; RViz shows the cell) -->
+  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py" if="$(var gz_gui)">
+    <arg name="gz_args" value="-r -v 2 $(find-pkg-share kr3_gz)/worlds/kr3_cell.sdf"/>
+  </include>
+  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py" unless="$(var gz_gui)">
+    <arg name="gz_args" value="-r -s -v 2 $(find-pkg-share kr3_gz)/worlds/kr3_cell.sdf"/>
+  </include>
+  <node pkg="ros_gz_sim" exec="create" output="screen" args="-topic robot_description -name kr3r540"/>
+  <node pkg="ros_gz_bridge" exec="parameter_bridge" output="screen"
+        args="/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock"/>
+  <!-- L1 physical cell (ADR-0006): MoveIt scene objects become Gazebo models; grasped parts are
+       carried, released parts fall and settle, and their rest pose is written back to MoveIt -->
+  <node pkg="kr3_gz" exec="gz_scene_bridge" output="screen">
+    <param name="world" value="kr3_cell"/>  <!-- world name in kr3_gz/worlds/kr3_cell.sdf -->
+    <param name="contact_grasp" value="$(var contact)"/>
+    <param name="use_sim_time" value="true"/>  <!-- rest detection in simulated time -->
+  </node>
+</launch>

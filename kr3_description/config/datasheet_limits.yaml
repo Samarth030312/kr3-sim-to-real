@@ -1,0 +1,15 @@
+# KUKA KR 3 R540 (KR 3 AGILUS) datasheet values - the reference the URDF is tested against.
+# Source: KUKA datasheet (verify against the version for your arm's serial number).
+robot: KR 3 R540
+payload_max_kg: 3.0
+payload_rated_kg: 2.0
+reach_mm: 541
+repeatability_mm: 0.02
+mass_kg: 26.5
+axes_deg:
+  joint_a1: {lower: -170, upper: 170, velocity: 530}
+  joint_a2: {lower: -170, upper: 50, velocity: 529}
+  joint_a3: {lower: -110, upper: 155, velocity: 538}
+  joint_a4: {lower: -175, upper: 175, velocity: 600}
+  joint_a5: {lower: -120, upper: 120, velocity: 600}
+  joint_a6: {lower: -350, upper: 350, velocity: 800}

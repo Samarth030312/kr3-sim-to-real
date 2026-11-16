@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>kr3_supervisor</name>
+  <version>0.2.0</version>
+  <description>Cell supervisor (C++): OFFLINE/SIM_ONLY/LINK_OK/SHADOW/ARMED/MOVING/FAULT state machine that gates the motion controller and refuses policy-violating configurations.</description>
+  <maintainer email="sambankar0303@gmail.com">Samarth Bankar</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>controller_manager_msgs</depend>
+  <depend>lifecycle_msgs</depend>
+  <depend>kr3_interfaces</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

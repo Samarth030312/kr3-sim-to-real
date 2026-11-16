@@ -1,0 +1,6 @@
+<!-- Welding torch / dispensing nozzle: a passive tool. Arc-on and flow-on are digital outputs
+     (/io/arc_on, /io/dispense_on) commanded by the application; at L3 they map to KR C4 outputs. -->
+<launch>
+  <arg name="robot_description"/>
+  <arg name="mode_params"/>
+</launch>

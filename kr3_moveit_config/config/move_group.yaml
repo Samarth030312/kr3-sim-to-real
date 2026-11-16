@@ -1,0 +1,53 @@
+# move_group: planning pipelines (OMPL + Pilz PTP/LIN/CIRC), controllers, execution.
+move_group:
+  ros__parameters:
+    planning_pipelines: [ompl, pilz_industrial_motion_planner]
+    default_planning_pipeline: ompl
+    ompl:
+      planning_plugin: ompl_interface/OMPLPlanner
+      request_adapters: >-
+        default_planner_request_adapters/AddTimeOptimalParameterization
+        default_planner_request_adapters/ResolveConstraintFrames
+        default_planner_request_adapters/FixWorkspaceBounds
+        default_planner_request_adapters/FixStartStateBounds
+        default_planner_request_adapters/FixStartStateCollision
+        default_planner_request_adapters/FixStartStatePathConstraints
+      start_state_max_bounds_error: 0.1
+      planner_configs:
+        RRTConnectkConfigDefault:
+          type: geometric::RRTConnect
+          range: 0.0
+      manipulator:
+        default_planner_config: RRTConnectkConfigDefault
+        planner_configs: [RRTConnectkConfigDefault]
+        longest_valid_segment_fraction: 0.005
+    # PTP / LIN / CIRC: the same motion semantics as KRL
+    pilz_industrial_motion_planner:
+      planning_plugin: pilz_industrial_motion_planner/CommandPlanner
+      request_adapters: ""
+      default_planner_config: PTP
+    capabilities: >-
+      pilz_industrial_motion_planner/MoveGroupSequenceAction
+      pilz_industrial_motion_planner/MoveGroupSequenceService
+
+    moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+    moveit_simple_controller_manager:
+      controller_names: [joint_trajectory_controller]
+      joint_trajectory_controller:
+        type: FollowJointTrajectory
+        action_ns: follow_joint_trajectory
+        default: true
+        joints: [joint_a1, joint_a2, joint_a3, joint_a4, joint_a5, joint_a6]
+    trajectory_execution:
+      allowed_execution_duration_scaling: 1.5
+      allowed_goal_duration_margin: 1.0
+      allowed_start_tolerance: 0.02
+      execution_duration_monitoring: true
+
+    publish_planning_scene: true
+    publish_geometry_updates: true
+    publish_state_updates: true
+    publish_transforms_updates: true
+    publish_robot_description: true
+    publish_robot_description_semantic: true
+    monitor_dynamics: false

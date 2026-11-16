@@ -1,0 +1,95 @@
+# CI: a fresh clone builds and the whole test pyramid up to L0 passes on every push (P2 gate).
+# Lives in kr3_platform/.github - it runs once this folder is its own repository.
+name: ci
+# once per change: pushes to main, and every pull request (a PR branch push is not run twice)
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build-test:
+    runs-on: ubuntu-22.04
+    container: moveit/moveit2:humble-release
+    env:
+      ROS_DOMAIN_ID: 77
+      KR3_PICK_TRIALS: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: src/kr3_platform}
+      - name: rosdep
+        shell: bash
+        run: |
+          apt-get update
+          rosdep update || true
+          rosdep install --from-paths src --ignore-src -y -r --skip-keys "kuka_rsi_driver"
+      - name: build
+        shell: bash
+        run: source /opt/ros/humble/setup.bash && colcon build --event-handlers console_direct-
+      - name: test
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon test --event-handlers console_direct- --return-code-on-test-failure
+      - name: results
+        if: always()
+        shell: bash
+        run: colcon test-result --verbose
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-logs
+          # colcon logs + each end-to-end test's own launch log (why a stack did not come up)
+          path: |
+            log/latest_test
+            build/*/test_results/**/*.log
+
+  # C++ memory/UB safety net: unit tests under AddressSanitizer + UndefinedBehaviorSanitizer.
+  sanitizers:
+    runs-on: ubuntu-22.04
+    container: moveit/moveit2:humble-release
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: src/kr3_platform}
+      - name: build (ASan + UBSan)
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --packages-up-to kr3_common kr3_supervisor kr3_metrics kr3_cell kr3_gripper_sim kr3_pick_place \
+            --cmake-args -DCMAKE_BUILD_TYPE=Debug \
+            "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined" \
+            "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined" \
+            "-DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=address,undefined"
+      - name: unit tests
+        shell: bash
+        env: {ASAN_OPTIONS: "detect_leaks=0"}
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon test --packages-select kr3_common kr3_supervisor kr3_metrics kr3_cell kr3_gripper_sim kr3_pick_place \
+            --return-code-on-test-failure --event-handlers console_direct-
+          colcon test-result --verbose
+
+  # Automated code review on every push and pull request: clang-tidy (bugprone, clang-analyzer,
+  # performance, concurrency) and cppcheck over our packages, using the real compile commands.
+  # Any finding fails the job; deliberate exceptions carry NOLINT / cppcheck-suppress with a reason.
+  static-analysis:
+    runs-on: ubuntu-22.04
+    container: moveit/moveit2:humble-release
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: src/kr3_platform}
+      - name: tools
+        shell: bash
+        run: apt-get update && apt-get install -y --no-install-recommends clang-tidy cppcheck
+      - name: build (compile commands)
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          rosdep update || true
+          rosdep install --from-paths src --ignore-src -y -r --skip-keys "kuka_rsi_driver"
+          colcon build --event-handlers console_direct- --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_TESTING=OFF
+      - name: clang-tidy
+        shell: bash
+        run: src/kr3_platform/scripts/static_analysis.sh tidy build
+      - name: cppcheck
+        shell: bash
+        run: src/kr3_platform/scripts/static_analysis.sh cppcheck build

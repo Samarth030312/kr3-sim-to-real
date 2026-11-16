@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>kr3_apps</name>
+  <version>0.1.0</version>
+  <description>KR3 cell applications in C++: arc welding (LIN/CIRC/weave), dispensing, conveyor picking with a simulated belt and photo-eye, palletizing; every run records CSV/JSON data and optional rosbag2.</description>
+  <maintainer email="sambankar0303@gmail.com">Samarth Bankar</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>kr3_pick_place</depend>
+  <depend>kr3_metrics</depend>
+  <depend>kr3_interfaces</depend>
+  <depend>moveit_msgs</depend>
+  <depend>shape_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>visualization_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>rosbag2_cpp</depend>
+  <depend>rosbag2_storage</depend>
+  <depend>yaml-cpp</depend>
+  <depend>eigen</depend>
+
+  <exec_depend>kr3_bringup</exec_depend>
+  <exec_depend>kr3_cell</exec_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_index_cpp</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

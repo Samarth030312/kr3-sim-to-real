@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>kr3_common</name>
+  <version>0.2.0</version>
+  <description>C++ library: KUKA/ROS frame conventions (A,B,C vs RPY), URDF forward kinematics and Phase 1 FK validation.</description>
+  <maintainer email="sambankar0303@gmail.com">Samarth Bankar</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>eigen</depend>
+  <depend>tinyxml2_vendor</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

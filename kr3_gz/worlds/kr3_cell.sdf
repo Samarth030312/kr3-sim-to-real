@@ -1,0 +1,144 @@
+<?xml version="1.0"?>
+<!-- L1 world for the KR3 cell (replaces Gazebo's stock empty.sdf, whose physics settings were
+     implicit). Every parameter that changes the simulated physics is stated here, so a run is
+     reproducible from the repository alone:
+       - step 1 ms (4 physics steps per 4 ms RSI / controller cycle), real-time factor 1
+       - DART engine (the Fortress default, now explicit), gravity 9.788 m/s^2 = local g at the cell (Ahmedabad, 23.03 N, ~53 m:
+         international gravity formula 1980 minus free-air correction; standard g differs by 0.2 %)
+       - Contact system loaded (contact sensors for gripper grasp studies)
+     The robot, table, parts and fixtures are spawned at runtime (robot_description and
+     gz_scene_bridge), so this file holds only physics, light, floor and the GUI layout. -->
+<sdf version="1.6">
+  <world name="kr3_cell">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <gravity>0 0 -9.788</gravity>
+    <magnetic_field>0 0 0</magnetic_field>
+
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics">
+      <engine><filename>ignition-physics-dartsim-plugin</filename></engine>
+    </plugin>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-contact-system" name="ignition::gazebo::systems::Contact"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.8 0.8 0.8 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- GUI: Fortress' default layout. The default camera (-6, 0, 6) sits behind the back wall
+         (x = -0.32 m) and hides the robot; this one looks at the cell from the operator side.
+         No exit dialog (sim.sh stop closes the GUI). -->
+    <gui fullscreen="0">
+      <window>
+        <width>1200</width>
+        <height>900</height>
+        <dialog_on_exit>false</dialog_on_exit>
+      </window>
+      <plugin filename="MinimalScene" name="3D View">
+        <ignition-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </ignition-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.4 0.4 0.4</ambient_light>
+        <background_color>0.8 0.8 0.8</background_color>
+        <camera_pose>0.75 -0.6 0.5 0 0.42 2.36</camera_pose>  <!-- looks at (0.15, 0, 0.12) -->
+      </plugin>
+      <plugin filename="GzSceneManager" name="Scene Manager">
+        <ignition-gui><property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property><property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property></ignition-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="Interactive view control">
+        <ignition-gui><property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property><property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property></ignition-gui>
+      </plugin>
+      <plugin filename="CameraTracking" name="Camera Tracking">
+        <ignition-gui><property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property><property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property></ignition-gui>
+      </plugin>
+      <plugin filename="MarkerManager" name="Marker manager">
+        <ignition-gui><property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property><property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property></ignition-gui>
+      </plugin>
+      <plugin filename="SelectEntities" name="Select Entities">
+        <ignition-gui><property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property><property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property></ignition-gui>
+      </plugin>
+      <plugin filename="EntityContextMenuPlugin" name="Entity context menu">
+        <ignition-gui><property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property><property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property></ignition-gui>
+      </plugin>
+      <plugin filename="VisualizationCapabilities" name="Visualization Capabilities">
+        <ignition-gui><property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property><property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property></ignition-gui>
+      </plugin>
+      <plugin filename="WorldControl" name="World control">
+        <ignition-gui>
+          <title>World control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">72</property>
+          <property type="double" key="width">121</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View"><line own="left" target="left"/><line own="bottom" target="bottom"/></anchors>
+        </ignition-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <start_paused>false</start_paused>
+        <use_event>true</use_event>
+      </plugin>
+      <plugin filename="WorldStats" name="World stats">
+        <ignition-gui>
+          <title>World stats</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">110</property>
+          <property type="double" key="width">290</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View"><line own="right" target="right"/><line own="bottom" target="bottom"/></anchors>
+        </ignition-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+      </plugin>
+      <!-- no docked side panels: the 3D view uses the whole window. Component inspector and
+           entity tree are one click away in the plugin menu (top right). -->
+    </gui>
+  </world>
+</sdf>

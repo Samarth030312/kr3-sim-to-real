@@ -1,0 +1,18 @@
+# Dispensing job: a closed glue bead around the plate edge (one continuous path, flow stays on).
+# Plate of kr3_cell/config/cell_welding.yaml: centre x = 0.40 m, top z = 0.036 m.
+process:
+  travel_speed: 0.02         # 20 mm/s
+  standoff: 0.004            # nozzle 4 mm above the surface
+  travel_angle_deg: 0.0
+  approach_scaling: 0.2
+  ignition_delay_s: 0.15
+  crater_fill_s: 0.1
+  bead_width: 0.003
+  bead_rgba: [0.95, 0.88, 0.55, 0.85]
+paths:
+  - id: glue_rectangle
+    segments:
+      - {type: line, start: [0.360, -0.045, 0.036], end: [0.440, -0.045, 0.036]}
+      - {type: line, start: [0.440, -0.045, 0.036], end: [0.440, 0.045, 0.036]}
+      - {type: line, start: [0.440, 0.045, 0.036], end: [0.360, 0.045, 0.036]}
+      - {type: line, start: [0.360, 0.045, 0.036], end: [0.360, -0.045, 0.036]}

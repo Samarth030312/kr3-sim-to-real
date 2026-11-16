@@ -1,0 +1,37 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='860' height='510' viewBox='0 0 860 510' font-family='Helvetica, Arial, sans-serif' font-size='13'>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='80' y='28' font-size='16' font-weight='bold'>Operator disarm while A1 moves at 0.5 rad/s: stop time</text>
+<line x1='80' x2='680' y1='410' y2='410' stroke='#e5e5e5'/>
+<text x='72' y='414' text-anchor='end' fill='#333'>0</text>
+<line x1='80' x2='680' y1='358.571' y2='358.571' stroke='#e5e5e5'/>
+<text x='72' y='362.571' text-anchor='end' fill='#333'>2</text>
+<line x1='80' x2='680' y1='307.143' y2='307.143' stroke='#e5e5e5'/>
+<text x='72' y='311.143' text-anchor='end' fill='#333'>4</text>
+<line x1='80' x2='680' y1='255.714' y2='255.714' stroke='#e5e5e5'/>
+<text x='72' y='259.714' text-anchor='end' fill='#333'>6</text>
+<line x1='80' x2='680' y1='204.286' y2='204.286' stroke='#e5e5e5'/>
+<text x='72' y='208.286' text-anchor='end' fill='#333'>8</text>
+<line x1='80' x2='680' y1='152.857' y2='152.857' stroke='#e5e5e5'/>
+<text x='72' y='156.857' text-anchor='end' fill='#333'>10</text>
+<line x1='80' x2='680' y1='101.429' y2='101.429' stroke='#e5e5e5'/>
+<text x='72' y='105.429' text-anchor='end' fill='#333'>12</text>
+<line x1='80' x2='680' y1='50' y2='50' stroke='#e5e5e5'/>
+<text x='72' y='54' text-anchor='end' fill='#333'>14</text>
+<text x='180' y='430' text-anchor='middle' fill='#333'>L0</text>
+<text x='380' y='430' text-anchor='middle' fill='#333'>L1</text>
+<text x='580' y='430' text-anchor='middle' fill='#333'>L2</text>
+<rect x='80' y='50' width='600' height='360' fill='none' stroke='#333'/>
+<text x='380' y='458' text-anchor='middle'>level</text>
+<text transform='translate(22,230) rotate(-90)' text-anchor='middle'>stop time [ms]</text>
+<rect x='100' y='147.856' width='73.6' height='262.144' fill='#0072B2'><title>stop time mean [ms] L0: 10.1945</title></rect>
+<rect x='300' y='255.714' width='73.6' height='154.286' fill='#0072B2'><title>stop time mean [ms] L1: 6</title></rect>
+<rect x='500' y='113.209' width='73.6' height='296.791' fill='#0072B2'><title>stop time mean [ms] L2: 11.5419</title></rect>
+<rect x='696' y='60' width='14' height='14' fill='#0072B2'/>
+<text x='716' y='72'>stop time mean [ms]</text>
+<rect x='180' y='91.9169' width='73.6' height='318.083' fill='#E69F00'><title>stop time max [ms] L0: 12.3699</title></rect>
+<rect x='380' y='204.286' width='73.6' height='205.714' fill='#E69F00'><title>stop time max [ms] L1: 8</title></rect>
+<rect x='580' y='88.7849' width='73.6' height='321.215' fill='#E69F00'><title>stop time max [ms] L2: 12.4917</title></rect>
+<rect x='696' y='82' width='14' height='14' fill='#E69F00'/>
+<text x='716' y='94'>stop time max [ms]</text>
+<text x='80' y='496' font-size='11' fill='#555'>C04 E540, 5 repeats per level; fault_report.json</text>
+</svg>

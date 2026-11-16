@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<!--
+  One hardware switch for all fidelity levels (roadmap Ch. 14, blueprint 1).
+    mode = mock   -> L0 pure SIL     (mock_components/GenericSystem)
+    mode = gz     -> L1 physics SIL  (Gazebo Fortress via ign_ros2_control on Humble)
+    mode = rsisim -> L2 protocol SIL (kr3_rsi/RsiHardwareInterface vs kr3_rsi_sim on 127.0.0.1)
+    mode = real   -> L3/L4           (kr3_rsi/RsiHardwareInterface vs the real KR C4 on the KLI)
+  Everything above this file (controllers, MoveIt, apps) is identical in every mode.
+
+  Command interface is POSITION only, to match RSI joint-position correction.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- velocity_cmd (L1 only): the trajectory controller closes the position loop itself on the
+       velocity interface, with explicit gains (ADR-0007); position stays for Servo teleop -->
+  <xacro:macro name="kr3_joint_ifaces" params="name initial velocity_cmd:=false">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <xacro:if value="${velocity_cmd}">
+        <command_interface name="velocity"/>
+      </xacro:if>
+      <state_interface name="position">
+        <param name="initial_value">${initial}</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="kr3_ros2_control"
+               params="prefix:='' mode:=mock
+                       controller_ip:=172.31.1.147 client_ip:=172.31.1.101 client_port:=59152
+                       rsi_max_corr_deg:=auto rsi_activate_timeout_s:=auto
+                       rsi_plugin:='kr3_rsi/RsiHardwareInterface'
+                       controllers_file:=''
+                       gz_fingers:=false
+                       initial_positions">
+    <ros2_control name="kr3" type="system">
+      <hardware>
+        <xacro:if value="${mode == 'mock'}">
+          <plugin>mock_components/GenericSystem</plugin>
+          <param name="calculate_dynamics">false</param>
+        </xacro:if>
+        <xacro:if value="${mode == 'gz'}">
+          <plugin>ign_ros2_control/IgnitionSystem</plugin>
+        </xacro:if>
+        <xacro:if value="${mode in ['rsisim', 'real']}">
+          <!-- Our RSI interface (kr3_rsi). It binds 0.0.0.0:client_port and answers the sender
+               of each state packet. client_ip is the address the KR C4's RSI Ethernet XML
+               sends to (the cell PC on the KLI). For mode:=real only packets from
+               controller_ip are accepted. Limits come from this URDF. -->
+          <plugin>${rsi_plugin}</plugin>
+          <param name="client_ip">${client_ip}</param>
+          <param name="client_port">${client_port}</param>
+          <param name="bind_address">0.0.0.0</param>
+          <param name="controller_ip">${controller_ip}</param>
+          <param name="enforce_controller_ip">${'true' if mode == 'real' else 'false'}</param>
+          <param name="read_timeout_ms">8</param>
+          <param name="max_missed">25</param>
+          <param name="max_step_deg">1.0</param>
+          <param name="max_correction_deg">${('5' if mode == 'real' else '0') if rsi_max_corr_deg == 'auto' else rsi_max_corr_deg}</param>
+          <param name="activate_timeout_s">${('15' if mode == 'rsisim' else '90') if rsi_activate_timeout_s == 'auto' else rsi_activate_timeout_s}</param>  <!-- L3: the operator confirms the RSI warning first -->
+          <param name="sen_type">ImFree</param>
+        </xacro:if>
+      </hardware>
+      <xacro:kr3_joint_ifaces name="${prefix}joint_a1" initial="${initial_positions['joint_a1']}"
+                              velocity_cmd="${mode == 'gz'}"/>
+      <xacro:kr3_joint_ifaces name="${prefix}joint_a2" initial="${initial_positions['joint_a2']}"
+                              velocity_cmd="${mode == 'gz'}"/>
+      <xacro:kr3_joint_ifaces name="${prefix}joint_a3" initial="${initial_positions['joint_a3']}"
+                              velocity_cmd="${mode == 'gz'}"/>
+      <xacro:kr3_joint_ifaces name="${prefix}joint_a4" initial="${initial_positions['joint_a4']}"
+                              velocity_cmd="${mode == 'gz'}"/>
+      <xacro:kr3_joint_ifaces name="${prefix}joint_a5" initial="${initial_positions['joint_a5']}"
+                              velocity_cmd="${mode == 'gz'}"/>
+      <xacro:kr3_joint_ifaces name="${prefix}joint_a6" initial="${initial_positions['joint_a6']}"
+                              velocity_cmd="${mode == 'gz'}"/>
+      <!-- L1 only. grasp:=rigid: Gazebo holds the finger joints open (no controller claims them,
+           so the initial command stays; closed fingers would hit the part on the approach) and
+           the scene bridge carries the part (ADR-0006). grasp:=contact: finger_controller drives
+           them and they hold the part by friction (ADR-0008). L0 and L2 simulate the fingers in
+           the virtual gripper. -->
+      <xacro:if value="${mode == 'gz' and gz_fingers}">
+        <xacro:kr3_joint_ifaces name="${prefix}finger_left_joint" initial="0.025"/>
+        <xacro:kr3_joint_ifaces name="${prefix}finger_right_joint" initial="0.025"/>
+      </xacro:if>
+    </ros2_control>
+
+    <xacro:if value="${mode == 'gz'}">
+      <gazebo>
+        <plugin filename="libign_ros2_control-system.so"
+                name="ign_ros2_control::IgnitionROS2ControlPlugin">
+          <parameters>${controllers_file}</parameters>
+        </plugin>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+</robot>

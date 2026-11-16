@@ -1,0 +1,6 @@
+# Build locally:  apptainer build kr3_learning.sif hpc/kr3_learning.def
+# Most HPC centres forbid Docker; Apptainer converts the Docker image.
+Bootstrap: docker
+From: ghcr.io/<your-org>/kr3-learning:latest   # CUDA + MuJoCo (C API) + LibTorch, C++ only (P5+)
+%runscript
+    exec kr3_learning_train "$@"

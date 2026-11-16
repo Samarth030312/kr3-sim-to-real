@@ -1,0 +1,8 @@
+# Palletizing cell: infeed station (blocks appear at x=0.32, y=-0.08) and a pallet.
+frame: world
+fixtures:
+  - {id: table, type: box, size: [1.00, 0.80, 0.04], position: [0.20, 0.0, -0.02]}
+  - {id: back_wall, type: box, size: [0.02, 0.80, 0.80], position: [-0.32, 0.0, 0.40]}
+  - {id: infeed_tray, type: box, size: [0.10, 0.10, 0.005], position: [0.32, -0.08, 0.0025]}
+  - {id: pallet, type: box, size: [0.16, 0.20, 0.01], position: [0.25, 0.24, 0.005]}
+objects: []

@@ -1,0 +1,19 @@
+<!-- Virtual gripper backend (P5/P6). P8 swaps this file's node for the real gripper driver;
+     the GripperCommand action interface stays identical.
+     contact (L1 with grasp:=contact, ADR-0008): the fingers are physical joints driven by
+     finger_controller with the force capped by the URDF finger effort; the node judges the grasp
+     from where they stall. Otherwise the node simulates the fingers itself (ADR-0006). -->
+<launch>
+  <arg name="robot_description"/>
+  <arg name="mode_params"/>
+  <arg name="contact" default="false"/>
+  <arg name="hw_fingers" default="false"/>
+  <node pkg="kr3_gripper_sim" exec="virtual_gripper" output="screen">
+    <param name="robot_description" value="$(var robot_description)" type="str"/>
+    <param from="$(var mode_params)"/>
+    <param name="contact" value="$(var contact)"/>
+    <param name="hardware_fingers" value="$(var hw_fingers)"/>
+  </node>
+  <node pkg="controller_manager" exec="spawner" name="spawn_fingers" output="screen" if="$(var contact)"
+        args="finger_controller --controller-manager /controller_manager --controller-manager-timeout 180"/>
+</launch>

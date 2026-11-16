@@ -1,0 +1,1 @@
+{"fault": "none", "joint": "joint_a1", "repeats": [{"v_at_fault": 0.1, "stopped": true, "stop_time_s": 0, "stop_distance_deg": 7.9989, "drift_deg": 0, "end_error_deg": 0.00040918, "faulted": false}, {"v_at_fault": 0.1, "stopped": true, "stop_time_s": 0, "stop_distance_deg": 7.9979, "drift_deg": 0.0001, "end_error_deg": 0.00059082, "faulted": false}]}

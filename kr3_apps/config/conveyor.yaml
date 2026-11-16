@@ -1,0 +1,14 @@
+conveyor_sim:
+  ros__parameters:
+    belt_x: 0.34
+    belt_start_y: -0.52
+    belt_end_y: 0.04
+    stop_y: -0.08          # photo-eye / pick station
+    belt_top_z: 0.04
+    belt_width: 0.08
+    speed: 0.06            # m/s
+    spawn_period: 3.0      # s
+    max_parts: 0           # 0 = unlimited
+    part_size: [0.03, 0.03, 0.05]
+    rate: 20.0
+    auto_start: true

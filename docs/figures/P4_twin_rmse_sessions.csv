@@ -1,0 +1,5 @@
+session,old twin (4 ms),corrected twin (28 ms + 3 ms lag)
+1 H01 single axis +-4 deg,0.0283,0.0020
+2 H01+H02 (held out),0.0341,0.0021
+3 H03 multi-axis +-4 deg (held out),0.1085,0.0071
+4 H04 multi-axis +-18 deg,0.1424,0.0059

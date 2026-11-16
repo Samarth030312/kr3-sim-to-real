@@ -1,0 +1,80 @@
+# No panels: the whole window is the 3D view (Panels menu brings the Displays panel back).
+Panels: []
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 0.1
+      Plane Cell Count: 20
+    # robot as measured (joint_states) + planning scene (parts, fixtures, attached part), without
+    # the MotionPlanning panel: this config is for watching and recording runs
+    - Class: moveit_rviz_plugin/PlanningScene
+      Name: PlanningScene
+      Enabled: true
+      Move Group Namespace: ""
+      Robot Description: robot_description
+      Planning Scene Topic: /monitored_planning_scene
+      Scene Geometry:
+        Scene Alpha: 0.9
+        Show Scene Geometry: false  # parts and fixtures come from /cell/scene_markers (coloured)
+      Scene Robot:
+        Show Robot Visual: true
+        Show Robot Collision: false
+        Robot Alpha: 1
+    - Class: moveit_rviz_plugin/Trajectory
+      Name: Planned path
+      Enabled: true
+      Robot Description: robot_description
+      Trajectory Topic: /display_planned_path
+      Loop Animation: false
+      Show Robot Visual: false
+      Show Trail: true
+      Trail Step Size: 4
+      State Display Time: 0.05 s
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Cell scene (parts blue, held part orange, fixtures grey)
+      Enabled: true
+      Topic:
+        Value: /cell/scene_markers
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Conveyor belt
+      Enabled: true
+      Topic:
+        Value: /conveyor/belt
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Weld bead
+      Enabled: true
+      Topic:
+        Value: /weld/bead
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Dispense bead
+      Enabled: true
+      Topic:
+        Value: /dispense/bead
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+  Global Options:
+    Fixed Frame: world
+    Background Color: 48; 48; 48
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 1.7
+      Focal Point: {X: 0.15, Y: 0.0, Z: 0.25}
+      Pitch: 0.5
+      Yaw: 5.6
+Window Geometry:
+  Hide Left Dock: true
+  Width: 925
+  Height: 1040

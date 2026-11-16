@@ -1,0 +1,9 @@
+# Initial joint values for mock/gz hardware [rad].
+# KUKA HOME {A1 0, A2 -90, A3 90, A4 0, A5 0, A6 0} tilted A5 so the tool points down.
+initial_positions:
+  joint_a1: 0.0
+  joint_a2: -1.5707963
+  joint_a3: 1.5707963
+  joint_a4: 0.0
+  joint_a5: 1.5707963
+  joint_a6: 0.0

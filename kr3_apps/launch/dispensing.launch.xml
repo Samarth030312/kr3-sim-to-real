@@ -1,0 +1,40 @@
+<!-- dispensing cell: KR3 + torch (used as dispensing nozzle) on the welding table.
+     ros2 launch kr3_apps dispensing.launch.xml [mode:=mock|gz|rsisim|real] [run_app:=true] -->
+<launch>
+  <arg name="mode" default="mock"/>
+  <arg name="max_speed" default="0.25"/>
+  <arg name="rviz" default="false"/>
+  <arg name="rviz_config" default="moveit"/>  <!-- view: watch/record without panels -->
+  <arg name="gz_gui" default="true"/>          <!-- mode:=gz: false = headless physics (experiments) -->
+  <arg name="grasp" default="rigid"/>          <!-- mode:=gz: rigid | contact (ADR-0008) -->
+  <arg name="record" default="false"/>         <!-- session bag + experiment DB (cell_recorder) -->
+  <arg name="level" default="L0"/>
+  <arg name="experiment_id" default="E000_sessions"/>
+  <arg name="run_app" default="true"/>
+  <arg name="app_delay" default="0.0"/>  <!-- s after launch before the application starts (recordings) -->
+  <arg name="record_bag" default="false"/>
+  <arg name="run_dir" default=""/>
+  <arg name="job_file" default="$(find-pkg-share kr3_apps)/config/dispensing_job.yaml"/>
+  <include file="$(find-pkg-share kr3_bringup)/launch/cell.launch.xml">
+    <arg name="mode" value="$(var mode)"/>
+    <arg name="max_speed" value="$(var max_speed)"/>
+    <arg name="gripper" value="torch"/>
+    <arg name="rviz" value="$(var rviz)"/>
+    <arg name="rviz_config" value="$(var rviz_config)"/>
+    <arg name="scene_file" value="$(find-pkg-share kr3_cell)/config/cell_welding.yaml"/>
+    <arg name="gz_gui" value="$(var gz_gui)"/>
+    <arg name="grasp" value="$(var grasp)"/>
+    <arg name="record" value="$(var record)"/>
+    <arg name="run_dir" value="$(var run_dir)"/>
+    <arg name="level" value="$(var level)"/>
+    <arg name="experiment_id" value="$(var experiment_id)"/>
+  </include>
+  <timer period="$(var app_delay)">
+    <node pkg="kr3_apps" exec="dispensing" output="screen" if="$(var run_app)">
+      <param from="$(find-pkg-share kr3_bringup)/config/mode_$(var mode).yaml"/>  <!-- L1: simulated time -->
+      <param name="job_file" value="$(var job_file)"/>
+      <param name="record_bag" value="$(var record_bag)"/>
+      <param name="run_dir" value="$(var run_dir)"/>
+    </node>
+  </timer>
+</launch>

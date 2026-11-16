@@ -1,0 +1,12 @@
+<!-- View the KR3 model in RViz with joint sliders (no controllers): Phase 1 model checks.
+     ros2 launch kr3_description display.launch.xml gripper:=parallel -->
+<launch>
+  <arg name="gripper" default="parallel" description="parallel | none"/>
+  <arg name="gui" default="true"/>
+  <let name="robot_description" value="$(command 'xacro $(find-pkg-share kr3_description)/urdf/kr3r540.urdf.xacro gripper:=$(var gripper)')"/>
+  <node pkg="robot_state_publisher" exec="robot_state_publisher">
+    <param name="robot_description" value="$(var robot_description)" type="str"/>
+  </node>
+  <node pkg="joint_state_publisher_gui" exec="joint_state_publisher_gui" if="$(var gui)"/>
+  <node pkg="rviz2" exec="rviz2" args="-d $(find-pkg-share kr3_description)/rviz/view.rviz" if="$(var gui)"/>
+</launch>

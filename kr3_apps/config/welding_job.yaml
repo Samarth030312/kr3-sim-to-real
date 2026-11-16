@@ -1,0 +1,23 @@
+# Weld job: three seams on the test plate of kr3_cell/config/cell_welding.yaml
+# (plate centre x = 0.40 m, top surface z = 0.036 m; world frame = robot base).
+process:
+  travel_speed: 0.008        # 8 mm/s weld travel speed
+  approach_height: 0.05
+  approach_scaling: 0.2      # touch / retreat speed scaling
+  standoff: 0.0              # torch_tcp is the wire tip: it runs on the seam
+  work_angle_deg: 0.0
+  travel_angle_deg: 10.0     # push
+  ignition_delay_s: 0.3
+  crater_fill_s: 0.3
+  bead_width: 0.006
+  bead_rgba: [0.32, 0.31, 0.33, 1.0]
+paths:
+  - id: seam_1_line_x
+    segments:
+      - {type: line, start: [0.360, -0.040, 0.036], end: [0.440, -0.040, 0.036]}
+  - id: seam_2_line_y
+    segments:
+      - {type: line, start: [0.370, -0.020, 0.036], end: [0.370, 0.020, 0.036]}
+  - id: seam_3_arc
+    segments:
+      - {type: arc, start: [0.380, 0.030, 0.036], mid: [0.400, 0.050, 0.036], end: [0.420, 0.030, 0.036]}

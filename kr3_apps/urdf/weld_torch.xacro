@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<!--
+  Parametric robotic MIG/MAG welding torch (straight neck), also used as a dispensing nozzle.
+  Attached to tool0 through a fixed joint, like every end-effector of the platform.
+
+  torch_tcp = wire tip (contact-tip-to-work distance included via `stickout`). It is the single
+  TCP definition and must equal KUKA TOOL_DATA[n] when mirrored into the controller.
+  Defaults approximate a 350 A air-cooled torch with a 22 mm clamp. Replace with the vendor
+  model (mass, CoM, neck geometry) when the real torch is chosen.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="weld_torch"
+               params="parent prefix:='' mass:=0.65 clamp_l:=0.04 clamp_r:=0.025
+                       neck_l:=0.12 neck_r:=0.011 nozzle_l:=0.02 nozzle_r:=0.008 stickout:=0.012">
+    <material name="torch_black"><color rgba="0.12 0.12 0.13 1.0"/></material>
+    <material name="nozzle_copper"><color rgba="0.72 0.45 0.20 1.0"/></material>
+
+    <joint name="${prefix}torch_mount" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${prefix}torch_base"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+    <link name="${prefix}torch_base">
+      <inertial>
+        <origin xyz="0 0 ${clamp_l/2}"/>
+        <mass value="${mass*0.4}"/>
+        <inertia ixx="1e-4" iyy="1e-4" izz="1e-4" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 ${clamp_l/2}"/>
+        <geometry><cylinder radius="${clamp_r}" length="${clamp_l}"/></geometry>
+        <material name="torch_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${clamp_l/2}"/>
+        <geometry><cylinder radius="${clamp_r}" length="${clamp_l}"/></geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}torch_neck_joint" type="fixed">
+      <parent link="${prefix}torch_base"/>
+      <child link="${prefix}torch_neck"/>
+      <origin xyz="0 0 ${clamp_l}" rpy="0 0 0"/>
+    </joint>
+    <link name="${prefix}torch_neck">
+      <inertial>
+        <origin xyz="0 0 ${neck_l/2}"/>
+        <mass value="${mass*0.6}"/>
+        <inertia ixx="8e-4" iyy="8e-4" izz="4e-5" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 ${neck_l/2}"/>
+        <geometry><cylinder radius="${neck_r}" length="${neck_l}"/></geometry>
+        <material name="torch_black"/>
+      </visual>
+      <visual>
+        <origin xyz="0 0 ${neck_l + nozzle_l/2}"/>
+        <geometry><cylinder radius="${nozzle_r}" length="${nozzle_l}"/></geometry>
+        <material name="nozzle_copper"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${(neck_l + nozzle_l)/2}"/>
+        <geometry><cylinder radius="${neck_r}" length="${neck_l + nozzle_l}"/></geometry>
+      </collision>
+    </link>
+
+    <!-- == KUKA TOOL_DATA[n]: wire tip -->
+    <joint name="${prefix}torch_tcp_joint" type="fixed">
+      <parent link="${prefix}torch_neck"/>
+      <child link="${prefix}torch_tcp"/>
+      <origin xyz="0 0 ${neck_l + nozzle_l + stickout}" rpy="0 0 0"/>
+    </joint>
+    <link name="${prefix}torch_tcp"/>
+  </xacro:macro>
+</robot>

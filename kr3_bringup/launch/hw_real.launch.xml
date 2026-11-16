@@ -1,0 +1,21 @@
+<!-- L3/L4: the real KR C4 over RSI on the KLI. Our C++ RSI hardware interface
+     (kr3_rsi/RsiHardwareInterface, selected in the xacro by mode:=real) binds
+     0.0.0.0:59152 and accepts packets only from controller_ip (172.31.1.147).
+
+     Before launching (docs/runbooks/startup.md): kuka_net_check PASS, ufw allows UDP 59152
+     from 172.31.1.147 only, smartPAD in T1, RSI program selected and started. The interface
+     waits up to 30 s for the first packet, latches the start position (AK is relative to it)
+     and answers every packet in the same cycle. 25 missed packets (100 ms) -> ERROR ->
+     hardware deactivated -> supervisor FAULT; the KR C4 stops RSI motion on its own side.
+
+     The controller is the clock: update_rate 1000 keeps controller_manager from sleeping
+     past a packet; the loop runs at the RSI cycle. Run on a PREEMPT_RT / lowlatency kernel. -->
+<launch>
+  <arg name="robot_description"/>
+  <arg name="controllers"/>
+  <node pkg="controller_manager" exec="ros2_control_node" output="screen">
+    <param name="robot_description" value="$(var robot_description)" type="str"/>
+    <param from="$(var controllers)"/>
+    <param from="$(find-pkg-share kr3_bringup)/config/rsi_loop.yaml"/>
+  </node>
+</launch>

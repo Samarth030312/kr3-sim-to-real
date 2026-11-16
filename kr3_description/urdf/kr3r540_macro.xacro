@@ -1,0 +1,195 @@
+<?xml version="1.0"?>
+<!--
+  KUKA KR 3 R540 (KR 3 AGILUS) kinematic model.
+
+  Frame and axis conventions follow the ROS-Industrial KUKA support packages:
+    base_link  - robot mounting frame (bottom of the base)
+    base       - KUKA $ROBROOT, identical to base_link here
+    link_1..6  - one frame per axis A1..A6
+    flange     - KUKA $FLANGE (x axis is the flange normal)
+    tool0      - ROS-I tool mounting frame (z axis is the flange normal)
+
+  Joint values are KUKA axis values: the axis directions below encode KUKA's sign
+  conventions, so joint_aN = AN as shown on the smartPAD (radians instead of degrees).
+  All-zero is the arm stretched out horizontally; KUKA HOME {0,-90,90,0,0,0} is
+  upper arm vertical, forearm horizontal.
+
+  STATUS
+  - Offsets, axis directions, joint limits and rated speeds are identical to the
+    ROS-Industrial kuka_kr3_support description of the KR 3 R540 and to KUKA's datasheet
+    (cross-checked; tested in test/test_urdf.cpp). Phase 1 FK validation against the
+    smartPAD (< 1 mm, < 0.1 deg over >= 15 poses) remains the acceptance test for YOUR arm.
+  - Visual and collision geometry: KR 3 R540 meshes from kuka_kr3_support (see
+    meshes/kr3r540/NOTICE). Mesh frames coincide with the link frames.
+  - Inertial values are ESTIMATED (total about 26.5 kg per datasheet).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Kinematic offsets [m] -->
+  <xacro:property name="d1" value="0.345"/>  <!-- base_link to A2 height -->
+  <xacro:property name="a1" value="0.020"/>  <!-- A1 to A2 horizontal offset -->
+  <xacro:property name="a2" value="0.260"/>  <!-- upper arm A2 to A3 -->
+  <xacro:property name="a3" value="0.020"/>  <!-- A3 to A4 vertical offset -->
+  <xacro:property name="d4" value="0.260"/>  <!-- forearm A3/A4 to wrist centre A5 -->
+  <xacro:property name="d6" value="0.075"/>  <!-- wrist centre A5 to flange -->
+
+  <xacro:property name="deg" value="${pi/180.0}"/>
+  <xacro:property name="mesh_dir" value="package://kr3_description/meshes/kr3r540"/>
+
+  <xacro:macro name="cyl_inertia" params="m r h">
+    <inertia ixx="${m*(3*r*r+h*h)/12}" iyy="${m*(3*r*r+h*h)/12}" izz="${m*r*r/2}"
+             ixy="0" ixz="0" iyz="0"/>
+  </xacro:macro>
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertia ixx="${m*(y*y+z*z)/12}" iyy="${m*(x*x+z*z)/12}" izz="${m*(x*x+y*y)/12}"
+             ixy="0" ixz="0" iyz="0"/>
+  </xacro:macro>
+
+  <!-- one link with KUKA meshes; inertial block passed in -->
+  <xacro:macro name="kr3_link" params="name mesh material *inertial">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><mesh filename="${mesh_dir}/visual/${mesh}.stl"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><mesh filename="${mesh_dir}/collision/${mesh}.stl"/></geometry>
+      </collision>
+      <xacro:insert_block name="inertial"/>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="kuka_kr3r540" params="prefix:=''">
+    <material name="kuka_white"><color rgba="0.95 0.95 0.95 1.0"/></material>
+    <material name="kuka_pedestal"><color rgba="0.20 0.20 0.20 1.0"/></material>
+
+    <xacro:kr3_link name="${prefix}base_link" mesh="base_link" material="kuka_pedestal">
+      <inertial>
+        <origin xyz="0 0 0.08"/>
+        <mass value="7.0"/>  <!-- estimated -->
+        <xacro:cyl_inertia m="7.0" r="0.085" h="0.17"/>
+      </inertial>
+    </xacro:kr3_link>
+    <xacro:kr3_link name="${prefix}link_1" mesh="link_1" material="kuka_white">
+      <inertial>
+        <origin xyz="0 0 -0.08"/>
+        <mass value="6.0"/>  <!-- estimated -->
+        <xacro:cyl_inertia m="6.0" r="0.075" h="0.16"/>
+      </inertial>
+    </xacro:kr3_link>
+    <xacro:kr3_link name="${prefix}link_2" mesh="link_2" material="kuka_white">
+      <inertial>
+        <origin xyz="${a2/2} 0 0"/>
+        <mass value="5.0"/>  <!-- estimated -->
+        <xacro:box_inertia m="5.0" x="${a2}" y="0.07" z="0.08"/>
+      </inertial>
+    </xacro:kr3_link>
+    <xacro:kr3_link name="${prefix}link_3" mesh="link_3" material="kuka_white">
+      <inertial>
+        <origin xyz="0.02 0 ${a3/2}"/>
+        <mass value="3.5"/>  <!-- estimated -->
+        <xacro:box_inertia m="3.5" x="0.10" y="0.075" z="0.075"/>
+      </inertial>
+    </xacro:kr3_link>
+    <xacro:kr3_link name="${prefix}link_4" mesh="link_4" material="kuka_white">
+      <inertial>
+        <origin xyz="${d4/2} 0 0"/>
+        <mass value="2.5"/>  <!-- estimated -->
+        <xacro:cyl_inertia m="2.5" r="0.035" h="${d4-0.06}"/>
+      </inertial>
+    </xacro:kr3_link>
+    <xacro:kr3_link name="${prefix}link_5" mesh="link_5" material="kuka_white">
+      <inertial>
+        <origin xyz="0.02 0 0"/>
+        <mass value="1.5"/>  <!-- estimated -->
+        <xacro:cyl_inertia m="1.5" r="0.03" h="0.07"/>
+      </inertial>
+    </xacro:kr3_link>
+    <xacro:kr3_link name="${prefix}link_6" mesh="link_6" material="kuka_pedestal">
+      <inertial>
+        <origin xyz="-0.01 0 0"/>
+        <mass value="0.3"/>  <!-- estimated -->
+        <xacro:cyl_inertia m="0.3" r="0.02" h="0.025"/>
+      </inertial>
+    </xacro:kr3_link>
+
+    <link name="${prefix}flange"/>
+    <link name="${prefix}tool0"/>
+    <link name="${prefix}base"/>
+
+    <!-- Joints. Limits: KR 3 R540 datasheet. Velocities: datasheet rated speeds.
+         Efforts [Nm]: SIMULATION ESTIMATES (KUKA publishes no joint torques for the KR3). Only the
+         L1 physics simulator uses them: with effort 0 the Gazebo joints produce no torque and the
+         arm collapses under gravity. Sized from the static gravity torque with the arm
+         horizontal and 3 kg payload, using the estimated link masses above (A2 ~80 Nm, A3
+         ~28 Nm, A5 ~4 Nm), plus margin. Replace with identified values in P4 (system ID). -->
+    <xacro:property name="effort_a1" value="100"/>
+    <xacro:property name="effort_a2" value="150"/>
+    <xacro:property name="effort_a3" value="60"/>
+    <xacro:property name="effort_a4" value="20"/>
+    <xacro:property name="effort_a5" value="15"/>
+    <xacro:property name="effort_a6" value="10"/>
+    <joint name="${prefix}joint_a1" type="revolute">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}link_1"/>
+      <origin xyz="0 0 ${d1}" rpy="0 0 0"/>
+      <axis xyz="0 0 -1"/>
+      <limit lower="${-170*deg}" upper="${170*deg}" effort="${effort_a1}" velocity="${530*deg}"/>
+    </joint>
+    <joint name="${prefix}joint_a2" type="revolute">
+      <parent link="${prefix}link_1"/>
+      <child link="${prefix}link_2"/>
+      <origin xyz="${a1} 0 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${-170*deg}" upper="${50*deg}" effort="${effort_a2}" velocity="${529*deg}"/>
+    </joint>
+    <joint name="${prefix}joint_a3" type="revolute">
+      <parent link="${prefix}link_2"/>
+      <child link="${prefix}link_3"/>
+      <origin xyz="${a2} 0 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${-110*deg}" upper="${155*deg}" effort="${effort_a3}" velocity="${538*deg}"/>
+    </joint>
+    <joint name="${prefix}joint_a4" type="revolute">
+      <parent link="${prefix}link_3"/>
+      <child link="${prefix}link_4"/>
+      <origin xyz="0 0 ${a3}" rpy="0 0 0"/>
+      <axis xyz="-1 0 0"/>
+      <limit lower="${-175*deg}" upper="${175*deg}" effort="${effort_a4}" velocity="${600*deg}"/>
+    </joint>
+    <joint name="${prefix}joint_a5" type="revolute">
+      <parent link="${prefix}link_4"/>
+      <child link="${prefix}link_5"/>
+      <origin xyz="${d4} 0 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${-120*deg}" upper="${120*deg}" effort="${effort_a5}" velocity="${600*deg}"/>
+    </joint>
+    <joint name="${prefix}joint_a6" type="revolute">
+      <parent link="${prefix}link_5"/>
+      <child link="${prefix}link_6"/>
+      <origin xyz="${d6} 0 0" rpy="0 0 0"/>
+      <axis xyz="-1 0 0"/>
+      <limit lower="${-350*deg}" upper="${350*deg}" effort="${effort_a6}" velocity="${800*deg}"/>
+    </joint>
+
+    <joint name="${prefix}joint_a6-flange" type="fixed">
+      <parent link="${prefix}link_6"/>
+      <child link="${prefix}flange"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+    <!-- ROS-I convention: tool0 z axis = flange normal (flange x axis) -->
+    <joint name="${prefix}flange-tool0" type="fixed">
+      <parent link="${prefix}flange"/>
+      <child link="${prefix}tool0"/>
+      <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
+    </joint>
+    <!-- KUKA $ROBROOT -->
+    <joint name="${prefix}base_link-base" type="fixed">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}base"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+</robot>

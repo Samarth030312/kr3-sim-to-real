@@ -1,0 +1,7 @@
+joint,samples,raw_rmse_deg,delay_only_ms,delay_only_rmse_deg,lag_only_ms,lag_only_rmse_deg,best_delay_ms,best_lag_ms,best_rmse_deg
+joint_a1,23525,0.0039,4,0.0002,4,0.0004,4,0,0.0002
+joint_a2,23525,0.0038,4,0.0004,4,0.0003,2,2,0.0003
+joint_a3,23525,0.0038,4,0.0004,4,0.0003,2,2,0.0003
+joint_a4,23525,0.0039,4,0.0004,4,0.0004,2,2,0.0003
+joint_a5,23525,0.0039,4,0.0003,4,0.0004,4,0,0.0003
+joint_a6,23525,0.0039,4,0.0003,4,0.0003,2,2,0.0003

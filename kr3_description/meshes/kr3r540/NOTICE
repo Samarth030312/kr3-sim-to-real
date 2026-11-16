@@ -1,0 +1,10 @@
+KR 3 R540 meshes (visual/ and collision/)
+
+Source: ROS-Industrial kuka_experimental, package kuka_kr3_support
+        https://github.com/ros-industrial/kuka_experimental
+Author: Brett Hemes (3M); maintainer G.A. vd. Hoorn (TU Delft Robotics Institute)
+License: BSD (package.xml of kuka_kr3_support), repository under the Apache License 2.0.
+
+Mesh frames coincide with the link frames of kr3r540_macro.xacro (origins at 0, metres).
+Use for visualisation and collision checking only; dimensions of record are KUKA's datasheet
+and the Phase 1 FK validation against the real arm.

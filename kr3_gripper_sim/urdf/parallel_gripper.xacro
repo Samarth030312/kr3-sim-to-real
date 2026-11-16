@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<!--
+  Parametric parallel gripper (roadmap Ch. 7). Swap parameters to compare candidates in P5.
+  Always attached to tool0 through a fixed joint. gripper_tcp is the ONE TCP definition
+  and must equal KUKA TOOL_DATA[n] when mirrored into the controller.
+
+  Finger joint value = opening of ONE finger from the centre line [m]:
+    0           -> fingers closed (touching the centre line)
+    stroke / 2  -> fully open (total gap = stroke)
+  finger_right mimics finger_left.
+
+  Defaults approximate a small pneumatic parallel gripper class (mass incl. adapter 0.45 kg).
+  grip_force: force per finger [N] (20 N: the order of a small pneumatic parallel gripper); at L1 with
+  grasp:=contact the finger joint effort limit, so the fingers squeeze with at most this force.
+  Replace with vendor mass, CoM and STEP geometry in P7.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="parallel_gripper"
+               params="parent prefix:='' mass:=0.45 stroke:=0.05 body_h:=0.08
+                       finger_l:=0.05 finger_t:=0.008 tcp_z:=0.13 grip_force:=20">
+    <material name="gripper_grey"><color rgba="0.55 0.57 0.60 1.0"/></material>
+    <material name="finger_white"><color rgba="0.92 0.92 0.92 1.0"/></material>
+
+    <joint name="${prefix}gripper_mount" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${prefix}gripper_base"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}gripper_base">
+      <inertial>
+        <origin xyz="0 0 ${body_h/2}"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass*body_h*body_h/12}" iyy="${mass*body_h*body_h/12}"
+                 izz="${mass*0.0012}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 ${body_h/2}"/>
+        <geometry><box size="0.04 ${stroke+0.03} ${body_h}"/></geometry>
+        <material name="gripper_grey"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${body_h/2}"/>
+        <geometry><box size="0.042 ${stroke+0.032} ${body_h}"/></geometry>
+      </collision>
+    </link>
+
+    <xacro:macro name="finger" params="side sign">
+      <joint name="${prefix}finger_${side}_joint" type="prismatic">
+        <parent link="${prefix}gripper_base"/>
+        <child link="${prefix}finger_${side}"/>
+        <origin xyz="0 0 ${body_h}" rpy="0 0 0"/>
+        <axis xyz="0 ${sign} 0"/>
+        <!-- effort = grip force per finger [N]: caps the squeeze of the L1 contact grasp -->
+        <limit lower="0" upper="${stroke/2}" effort="${grip_force}" velocity="0.1"/>
+        <xacro:if value="${side == 'right'}">
+          <mimic joint="${prefix}finger_left_joint" multiplier="1" offset="0"/>
+        </xacro:if>
+      </joint>
+      <link name="${prefix}finger_${side}">
+        <inertial>
+          <origin xyz="0 ${sign*finger_t/2} ${finger_l/2}"/>
+          <mass value="0.03"/>
+          <inertia ixx="1e-5" iyy="1e-5" izz="1e-6" ixy="0" ixz="0" iyz="0"/>
+        </inertial>
+        <visual>
+          <origin xyz="0 ${sign*finger_t/2} ${finger_l/2}"/>
+          <geometry><box size="0.02 ${finger_t} ${finger_l}"/></geometry>
+          <material name="finger_white"/>
+        </visual>
+        <collision>
+          <origin xyz="0 ${sign*finger_t/2} ${finger_l/2}"/>
+          <geometry><box size="0.02 ${finger_t} ${finger_l}"/></geometry>
+        </collision>
+      </link>
+    </xacro:macro>
+    <xacro:finger side="left" sign="1"/>
+    <xacro:finger side="right" sign="-1"/>
+
+    <!-- == KUKA TOOL_DATA[n] X,Y,Z,A,B,C (convert with kr3_common.kuka_frames) -->
+    <joint name="${prefix}tcp_joint" type="fixed">
+      <parent link="${prefix}gripper_base"/>
+      <child link="${prefix}gripper_tcp"/>
+      <origin xyz="0 0 ${tcp_z - 0.02}" rpy="0 0 0"/>
+    </joint>
+    <link name="${prefix}gripper_tcp"/>
+  </xacro:macro>
+</robot>

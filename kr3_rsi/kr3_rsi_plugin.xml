@@ -1,0 +1,6 @@
+<library path="kr3_rsi_hardware">
+  <class name="kr3_rsi/RsiHardwareInterface" type="kr3_rsi::RsiHardwareInterface"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>KUKA KR C4 over RSI (UDP, 4/12 ms) - joint position correction with limit and step clamping.</description>
+  </class>
+</library>

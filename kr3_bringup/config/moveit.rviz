@@ -1,0 +1,64 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 0.1
+      Plane Cell Count: 20
+    - Class: moveit_rviz_plugin/MotionPlanning
+      Name: MotionPlanning
+      Enabled: true
+      Move Group Namespace: ""
+      Robot Description: robot_description
+      Planning Scene Topic: /monitored_planning_scene
+      Planning Request:
+        Planning Group: manipulator
+        Interactive Marker Size: 0.15
+      Planned Path:
+        Loop Animation: false
+        State Display Time: 0.05 s
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+    # application visuals: belt slats + photo-eye (conveyor_sim), process beads (process_path,
+    # latched); absent topics simply stay empty
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Conveyor belt
+      Enabled: true
+      Topic:
+        Value: /conveyor/belt
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Weld bead
+      Enabled: true
+      Topic:
+        Value: /weld/bead
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Dispense bead
+      Enabled: true
+      Topic:
+        Value: /dispense/bead
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+  Global Options:
+    Fixed Frame: world
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 1.6
+      Focal Point: {X: 0.2, Y: 0, Z: 0.3}
+      Pitch: 0.45
+      Yaw: 0.8
+Window Geometry:
+  Width: 1500
+  Height: 950

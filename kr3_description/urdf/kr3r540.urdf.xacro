@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<!--
+  Top-level KR3 R540 cell description.
+
+  xacro args:
+    mode            mock | gz | rsisim | real          (see kr3.ros2_control.xacro)
+    gripper         parallel | torch | none            (end-effector at tool0: gripper or weld torch)
+    controller_ip / client_ip / client_port            (RSI, used by rsisim/real only)
+    controllers_file  absolute path to ros2_controllers.yaml (gz only)
+    mount_x/y/z/roll/pitch/yaw  robot base pose on the cell table (world -> base_link)
+    initial_positions_file  YAML with joint_aN initial values (mock/gz)
+-->
+<robot name="kr3r540" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="mode" default="mock"/>
+  <xacro:arg name="gripper" default="parallel"/>
+  <xacro:arg name="controller_ip" default="172.31.1.147"/>
+  <xacro:arg name="client_ip" default="172.31.1.101"/>
+  <xacro:arg name="client_port" default="59152"/>
+  <xacro:arg name="rsi_max_corr_deg" default="auto"/>  <!-- auto: 5 at L3 (krc_files/kr3_rsi AXISCORR), off elsewhere -->
+  <xacro:arg name="rsi_activate_timeout_s" default="auto"/>  <!-- auto: 15 s at L2, 90 s at L3 (operator confirms the RSI warning) -->
+  <xacro:arg name="rsi_plugin" default="kr3_rsi/RsiHardwareInterface"/>
+  <xacro:arg name="controllers_file" default=""/>
+  <xacro:arg name="mount_x" default="0"/>
+  <xacro:arg name="mount_y" default="0"/>
+  <xacro:arg name="mount_z" default="0"/>
+  <xacro:arg name="mount_roll" default="0"/>
+  <xacro:arg name="mount_pitch" default="0"/>
+  <xacro:arg name="mount_yaw" default="0"/>
+  <xacro:arg name="initial_positions_file"
+             default="$(find kr3_description)/config/initial_positions.yaml"/>
+
+  <xacro:include filename="$(find kr3_description)/urdf/kr3r540_macro.xacro"/>
+  <xacro:include filename="$(find kr3_description)/urdf/kr3.ros2_control.xacro"/>
+
+  <xacro:property name="prefix" value="$(arg prefix)"/>
+
+  <link name="world"/>
+  <!-- Robot mounting pose on the cell. Measured in P4 (kr3_cell). -->
+  <joint name="world-base_link" type="fixed">
+    <parent link="world"/>
+    <child link="${prefix}base_link"/>
+    <origin xyz="$(arg mount_x) $(arg mount_y) $(arg mount_z)"
+            rpy="$(arg mount_roll) $(arg mount_pitch) $(arg mount_yaw)"/>
+  </joint>
+
+  <xacro:kuka_kr3r540 prefix="${prefix}"/>
+
+  <xacro:if value="${'$(arg gripper)' == 'parallel'}">
+    <xacro:include filename="$(find kr3_gripper_sim)/urdf/parallel_gripper.xacro"/>
+    <xacro:parallel_gripper parent="${prefix}tool0" prefix="${prefix}"/>
+  </xacro:if>
+
+  <!-- welding torch / dispensing nozzle (kr3_apps); resolved only when gripper:=torch -->
+  <xacro:if value="${'$(arg gripper)' == 'torch'}">
+    <xacro:include filename="$(find kr3_apps)/urdf/weld_torch.xacro"/>
+    <xacro:weld_torch parent="${prefix}tool0" prefix="${prefix}"/>
+  </xacro:if>
+
+  <xacro:kr3_ros2_control
+      prefix="${prefix}"
+      mode="$(arg mode)"
+      controller_ip="$(arg controller_ip)"
+      client_ip="$(arg client_ip)"
+      client_port="$(arg client_port)"
+      rsi_max_corr_deg="$(arg rsi_max_corr_deg)"
+      rsi_activate_timeout_s="$(arg rsi_activate_timeout_s)"
+      rsi_plugin="$(arg rsi_plugin)"
+      controllers_file="$(arg controllers_file)"
+      gz_fingers="${'$(arg gripper)' == 'parallel'}"
+      initial_positions="${xacro.load_yaml('$(arg initial_positions_file)')['initial_positions']}"/>
+</robot>

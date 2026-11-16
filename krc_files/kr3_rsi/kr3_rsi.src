@@ -1,0 +1,101 @@
+&ACCESS RVP
+&REL 1
+&PARAM TEMPLATE = C:\KRC\Roboter\Template\vorgabe
+&PARAM EDITMASK = *
+DEF kr3_rsi( )
+
+; =============================================
+;
+; kr3-cell-platform: RSI axis correction for the ROS 2 driver kr3_rsi/RsiHardwareInterface
+; (KR 3 R540, KR C4 compact, KSS 8.3, RSI 3.3). Copy to KRC:\R1\Program.
+;
+; Changes against the ROS-Industrial original (kuka_experimental, krl/KR_C4/ros_rsi.src):
+;  - routine name = file name (kr3_rsi), context file kr3_rsi.rsi
+;  - approach to the start position at 10 % axis speed
+;  - start position = the cell's HOME {A1 0, A2 -90, A3 90, A4 0, A5 90, A6 0} (tool down),
+;    identical to the ROS-I start position and to kr3_pick_place HOME
+;  - correction limits are in kr3_rsi.rsi.xml (+-5 deg around this start position)
+;
+; =============================================
+;
+; Software License Agreement (BSD License)
+;
+; Copyright (c) 2014 Norwegian University of Science and Technology
+; All rights reserved.
+;
+; Redistribution and use in source and binary forms, with or without
+; modification, are permitted provided that the following conditions
+; are met:
+;
+;  * Redistributions of source code must retain the above copyright
+;    notice, this list of conditions and the following disclaimer.
+;  * Redistributions in binary form must reproduce the above
+;    copyright notice, this list of conditions and the following
+;    disclaimer in the documentation and/or other materials provided
+;    with the distribution.
+;  * Neither the name of the Norwegian University of Science and
+;    Technology, nor the names of its contributors may be used to
+;    endorse or promote products derived from this software without
+;    specific prior written permission.
+;
+; THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+; "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+; LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+; FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+; COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+; INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+; BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+; CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+; LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+; ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+; POSSIBILITY OF SUCH DAMAGE.
+;
+; =============================================
+
+; Declaration of KRL variables
+DECL INT ret	; Return value for RSI commands
+DECL INT CONTID	; ContainerID
+DECL INT i	; axis index
+
+;FOLD INI
+  ;FOLD BASISTECH INI
+    GLOBAL INTERRUPT DECL 3 WHEN $STOPMESS==TRUE DO IR_STOPM ( )
+    INTERRUPT ON 3
+    BAS (#INITMOV,0 )
+  ;ENDFOLD (BASISTECH INI)
+  ;FOLD USER INI
+    ; approach the start position slowly (first sessions): 10 % axis speed
+    FOR i = 1 TO 6
+      $VEL_AXIS[i] = 10
+    ENDFOR
+  ;ENDFOLD (USER INI)
+;ENDFOLD (INI)
+
+; Move to start position (the correction limits are relative to it)
+PTP {A1 0, A2 -90, A3 90, A4 0, A5 90, A6 0}
+
+; Create RSI Context
+ret = RSI_CREATE("kr3_rsi.rsi",CONTID,TRUE)
+IF (ret <> RSIOK) THEN
+  HALT
+ENDIF
+
+; Start RSI execution: AK = absolute axis correction relative to this position
+ret = RSI_ON(#ABSOLUTE)
+IF (ret <> RSIOK) THEN
+  HALT
+ENDIF
+
+; Sensor guided movement (runs until RSI stops: timeout, AXISCORRMON, or the program is reset)
+RSI_MOVECORR()
+
+; Turn off RSI
+ret = RSI_OFF()
+IF (ret <> RSIOK) THEN
+  HALT
+ENDIF
+
+PTP {A1 0, A2 -90, A3 90, A4 0, A5 90, A6 0}
+
+END

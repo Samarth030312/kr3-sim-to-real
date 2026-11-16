@@ -1,0 +1,9 @@
+<!-- L0: mock_components/GenericSystem at 250 Hz (selected inside the xacro by mode:=mock) -->
+<launch>
+  <arg name="robot_description"/>
+  <arg name="controllers"/>
+  <node pkg="controller_manager" exec="ros2_control_node" output="screen">
+    <param name="robot_description" value="$(var robot_description)" type="str"/>
+    <param from="$(var controllers)"/>
+  </node>
+</launch>

@@ -1,0 +1,7 @@
+<!-- Convenience: MoveIt demo on mock hardware with RViz (same as kr3_bringup cell.launch.xml). -->
+<launch>
+  <include file="$(find-pkg-share kr3_bringup)/launch/cell.launch.xml">
+    <arg name="mode" value="mock"/>
+    <arg name="rviz" value="true"/>
+  </include>
+</launch>

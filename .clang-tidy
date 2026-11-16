@@ -1,0 +1,32 @@
+# Static analysis gate for our C/C++ (CI job static-analysis). Bug-finding checks only; style is
+# left to review. A finding that is a deliberate exception gets a NOLINT(<check>) with a reason.
+#
+# Disabled, with reasons:
+#  - insecureAPI.DeprecatedOrUnsafeBufferHandling: asks for C11 Annex K (memcpy_s, ...), which
+#    glibc does not provide; our C code bounds every copy explicitly instead.
+#  - bugprone-easily-swappable-parameters, bugprone-narrowing-conversions: style-level noise in
+#    numeric robotics code (x, y, z parameters; double <-> float at message boundaries).
+#  - performance-avoid-endl: logging only.
+#  - performance-inefficient-string-concatenation: only hit by exception messages on error paths.
+# performance-unnecessary-value-param allows shared ownership types: rclcpp callbacks take
+# messages, requests, goal handles and futures as shared_ptr / SharedFuture by value by design.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  clang-analyzer-*,
+  -clang-analyzer-optin.*,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  performance-*,
+  -performance-avoid-endl,
+  -performance-inefficient-string-concatenation,
+  concurrency-*,
+  misc-redundant-expression,
+  misc-misplaced-const
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/kr3_[a-z_]+/(include|src)/.*'
+FormatStyle: none
+CheckOptions:
+  - key: performance-unnecessary-value-param.AllowedTypes
+    value: 'shared_ptr;SharedPtr;ConstSharedPtr;SharedFuture;SharedFutureWithRequest'

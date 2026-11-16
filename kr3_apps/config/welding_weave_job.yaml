@@ -1,0 +1,11 @@
+# Weave demo: triangular-sine weave on a short straight seam.
+process:
+  travel_speed: 0.008
+  travel_angle_deg: 10.0
+  ignition_delay_s: 0.2
+  crater_fill_s: 0.2
+paths:
+  - id: seam_weave
+    segments:
+      - {type: line, start: [0.390, -0.015, 0.036], end: [0.420, -0.015, 0.036],
+         weave: {amplitude: 0.0015, frequency: 1.0}}

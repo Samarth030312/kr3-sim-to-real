@@ -1,0 +1,139 @@
+<!--
+  KR3 cell bring-up. ONE launch file for every fidelity level; only `mode` changes.
+
+    ros2 launch kr3_bringup cell.launch.xml mode:=mock                 # L0, any laptop
+    ros2 launch kr3_bringup cell.launch.xml mode:=gz                   # L1, Gazebo Fortress
+    ros2 launch kr3_bringup cell.launch.xml mode:=rsisim               # L2, kuka_drivers + RSI simulator
+    ros2 launch kr3_bringup cell.launch.xml mode:=real max_speed:=0.1  # L3, T1, supervised
+
+  The hardware layer is included from hw_<mode>.launch.xml, the gripper backend from
+  gripper_<gripper>.launch.xml. Policy guard: the cell supervisor validates mode/speed
+  (real: max_speed <= 0.25, no auto-arm) and, if invalid, exits -> the whole launch shuts down.
+  The motion controller is always spawned INACTIVE; only the supervisor activates it.
+-->
+<launch>
+  <arg name="mode" default="mock" description="mock | gz | rsisim | real"/>
+  <arg name="max_speed" default="0.1" description="velocity scaling (0..1]; real mode capped at 0.25"/>
+  <arg name="gripper" default="parallel" description="parallel | torch | none"/>
+  <arg name="moveit" default="true" description="start move_group"/>
+  <arg name="scene" default="true" description="load the cell scene (needs moveit)"/>
+  <arg name="scene_file" default="$(find-pkg-share kr3_cell)/config/cell.yaml" description="cell scene YAML"/>
+  <arg name="rviz" default="false" description="RViz with the MotionPlanning panel"/>
+  <arg name="rviz_config" default="moveit" description="moveit (MotionPlanning panel) | view (watch and record runs, no panels)"/>
+  <arg name="gz_gui" default="true" description="mode:=gz only: false = physics server without the Gazebo GUI"/>
+  <arg name="grasp" default="rigid" description="mode:=gz only: rigid (ADR-0006 carry) | contact (fingers carry the part by friction, ADR-0008)"/>
+  <arg name="teleop" default="false" description="MoveIt Servo via forward_position_controller"/>
+  <arg name="auto_arm" default="true" description="simulation only: arm once joint states flow"/>
+  <arg name="controller_ip" default="172.31.1.147" description="KR C4 KLI address"/>
+  <arg name="client_ip" default="172.31.1.101" description="cell PC address on the KLI"/>
+  <arg name="client_port" default="59152" description="RSI UDP port (must match the RSI XML)"/>
+  <arg name="rsi_max_corr_deg" default="auto" description="RSI: commands limited to +- this around the RSI start (auto: 5 at L3 = krc_files/kr3_rsi AXISCORR, off elsewhere)"/>
+  <arg name="rsi_activate_timeout_s" default="auto" description="RSI: wait for the first packet (auto: 15 s at L2, 90 s at L3); the controller manager aborts after it"/>
+  <arg name="record" default="false" description="record the session (rosbag2 + experiment DB) with cell_recorder"/>
+  <arg name="run_dir" default="runs" description="where recordings and experiments.db are written"/>
+  <arg name="level" default="L0" description="fidelity level stored with the recording (L0..L4)"/>
+  <arg name="experiment_id" default="E000_sessions" description="experiment the recorded session belongs to"/>
+
+  <let name="share" value="$(find-pkg-share kr3_bringup)"/>
+  <let name="moveit_share" value="$(find-pkg-share kr3_moveit_config)"/>
+  <!-- per-mode controller config: _gz is the L1 servo model (ADR-0007), the others link to
+       ros2_controllers.yaml -->
+  <let name="controllers" value="$(var share)/config/ros2_controllers_$(var mode).yaml"/>
+  <let name="mode_params" value="$(var share)/config/mode_$(var mode).yaml"/>
+  <let name="robot_description" value="$(command 'xacro $(find-pkg-share kr3_description)/urdf/kr3r540.urdf.xacro mode:=$(var mode) gripper:=$(var gripper) controller_ip:=$(var controller_ip) client_ip:=$(var client_ip) client_port:=$(var client_port) rsi_max_corr_deg:=$(var rsi_max_corr_deg) rsi_activate_timeout_s:=$(var rsi_activate_timeout_s) controllers_file:=$(var controllers)')"/>
+  <let name="robot_description_semantic" value="$(command 'xacro $(var moveit_share)/config/kr3r540.srdf.xacro gripper:=$(var gripper)')"/>
+
+  <let name="contact" value="$(eval '\'$(var mode)\' == \'gz\' and \'$(var grasp)\' == \'contact\'')"/>
+  <!-- L1 parallel gripper: Gazebo owns the finger joints (one publisher of their state) -->
+  <let name="hw_fingers" value="$(eval '\'$(var mode)\' == \'gz\'')"/>
+  <let name="gated_controller" value="joint_trajectory_controller"/>
+  <let name="gated_controller" value="forward_position_controller" if="$(var teleop)"/>
+
+  <!-- L0-L3 hardware layer: the only thing that changes between fidelity levels -->
+  <include file="$(var share)/launch/hw_$(var mode).launch.xml">
+    <arg name="robot_description" value="$(var robot_description)"/>
+    <arg name="controllers" value="$(var controllers)"/>
+    <arg name="gz_gui" value="$(var gz_gui)"/>
+    <arg name="contact" value="$(var contact)"/>
+  </include>
+
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+    <param name="robot_description" value="$(var robot_description)" type="str"/>
+    <param from="$(var mode_params)"/>
+  </node>
+
+  <!-- 180 s: at L3 the controller manager waits up to 90 s for the first RSI packet (the operator
+       confirms the RSI warning on the smartPAD) before its services answer -->
+  <node pkg="controller_manager" exec="spawner" name="spawn_jsb" output="screen"
+        args="joint_state_broadcaster --controller-manager /controller_manager --controller-manager-timeout 180"/>
+  <node pkg="controller_manager" exec="spawner" name="spawn_jtc" output="screen"
+        args="joint_trajectory_controller --inactive --controller-manager /controller_manager --controller-manager-timeout 180"/>
+
+  <node pkg="kr3_supervisor" exec="cell_supervisor" output="screen" on_exit="shutdown">
+    <param name="hw_mode" value="$(var mode)"/>
+    <param name="max_speed_scaling" value="$(var max_speed)"/>
+    <param name="auto_arm" value="$(var auto_arm)"/>
+    <param name="gated_controller" value="$(var gated_controller)"/>
+    <param from="$(var mode_params)"/>
+  </node>
+
+  <group if="$(var moveit)">
+    <node pkg="moveit_ros_move_group" exec="move_group" output="screen">
+      <param name="robot_description" value="$(var robot_description)" type="str"/>
+      <param name="robot_description_semantic" value="$(var robot_description_semantic)" type="str"/>
+      <param from="$(var moveit_share)/config/kinematics.yaml"/>
+      <param from="$(var moveit_share)/config/joint_limits.yaml"/>
+      <param from="$(var moveit_share)/config/move_group.yaml"/>
+      <param from="$(var mode_params)"/>
+    </node>
+    <node pkg="kr3_cell" exec="scene_loader" output="screen" if="$(var scene)">
+      <param name="scene_file" value="$(var scene_file)"/>
+      <param from="$(var mode_params)"/>
+    </node>
+    <!-- planning scene as markers (/cell/scene_markers): parts and fixtures visible in the bag -->
+    <node pkg="kr3_cell" exec="scene_markers" output="screen">
+      <param from="$(var mode_params)"/>
+    </node>
+  </group>
+
+  <include file="$(var share)/launch/gripper_$(var gripper).launch.xml">
+    <arg name="robot_description" value="$(var robot_description)"/>
+    <arg name="mode_params" value="$(var mode_params)"/>
+    <arg name="contact" value="$(var contact)"/>
+    <arg name="hw_fingers" value="$(var hw_fingers)"/>
+  </include>
+
+  <group if="$(var teleop)">
+    <node pkg="controller_manager" exec="spawner" name="spawn_fpc" output="screen"
+          args="forward_position_controller --inactive --controller-manager /controller_manager --controller-manager-timeout 180"/>
+    <node pkg="moveit_servo" exec="servo_node_main" name="servo_node" output="screen">
+      <param from="$(var moveit_share)/config/servo.yaml"/>
+      <param name="robot_description" value="$(var robot_description)" type="str"/>
+      <param name="robot_description_semantic" value="$(var robot_description_semantic)" type="str"/>
+      <param from="$(var moveit_share)/config/kinematics.yaml"/>
+      <param from="$(var mode_params)"/>
+    </node>
+  </group>
+
+  <node pkg="rviz2" exec="rviz2" output="screen" if="$(var rviz)"
+        args="-d $(var share)/config/$(var rviz_config).rviz">
+    <param name="robot_description" value="$(var robot_description)" type="str"/>
+    <param name="robot_description_semantic" value="$(var robot_description_semantic)" type="str"/>
+    <param from="$(var moveit_share)/config/kinematics.yaml"/>
+    <param from="$(var moveit_share)/config/joint_limits.yaml"/>
+    <param from="$(var mode_params)"/>
+  </node>
+
+  <!-- P6: every session can be recorded: bag of all cell topics + experiment DB entry -->
+  <!-- the recorder stays on host time at every level: bag log time = arrival on this PC (jitter
+       analysis); the messages' header stamps carry the driver's time (simulated at L1) -->
+  <node pkg="kr3_metrics" exec="cell_recorder" output="screen" if="$(var record)">
+    <param name="run_dir" value="$(var run_dir)"/>
+    <param name="level" value="$(var level)"/>
+    <param name="experiment_id" value="$(var experiment_id)"/>
+    <param name="hw_mode" value="$(var mode)"/>
+    <param name="max_speed_scaling" value="$(var max_speed)"/>
+    <param name="controllers_file" value="$(var controllers)"/>
+    <param name="robot_description" value="$(var robot_description)" type="str"/>
+  </node>
+</launch>

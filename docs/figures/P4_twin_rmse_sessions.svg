@@ -1,0 +1,42 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='951' height='510' viewBox='0 0 951 510' font-family='Helvetica, Arial, sans-serif' font-size='13'>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='80' y='28' font-size='16' font-weight='bold'>Twin vs real arm, worst axis, per session</text>
+<line x1='80' x2='680' y1='410' y2='410' stroke='#e5e5e5'/>
+<text x='72' y='414' text-anchor='end' fill='#333'>0.00</text>
+<line x1='80' x2='680' y1='365' y2='365' stroke='#e5e5e5'/>
+<text x='72' y='369' text-anchor='end' fill='#333'>0.02</text>
+<line x1='80' x2='680' y1='320' y2='320' stroke='#e5e5e5'/>
+<text x='72' y='324' text-anchor='end' fill='#333'>0.04</text>
+<line x1='80' x2='680' y1='275' y2='275' stroke='#e5e5e5'/>
+<text x='72' y='279' text-anchor='end' fill='#333'>0.06</text>
+<line x1='80' x2='680' y1='230' y2='230' stroke='#e5e5e5'/>
+<text x='72' y='234' text-anchor='end' fill='#333'>0.08</text>
+<line x1='80' x2='680' y1='185' y2='185' stroke='#e5e5e5'/>
+<text x='72' y='189' text-anchor='end' fill='#333'>0.10</text>
+<line x1='80' x2='680' y1='140' y2='140' stroke='#e5e5e5'/>
+<text x='72' y='144' text-anchor='end' fill='#333'>0.12</text>
+<line x1='80' x2='680' y1='95' y2='95' stroke='#e5e5e5'/>
+<text x='72' y='99' text-anchor='end' fill='#333'>0.14</text>
+<line x1='80' x2='680' y1='50' y2='50' stroke='#e5e5e5'/>
+<text x='72' y='54' text-anchor='end' fill='#333'>0.16</text>
+<text x='155' y='430' text-anchor='middle' fill='#333'>1 H01 single axis +-4 deg</text>
+<text x='305' y='430' text-anchor='middle' fill='#333'>2 H01+H02 (held out)</text>
+<text x='455' y='430' text-anchor='middle' fill='#333'>3 H03 multi-axis +-4 deg (held out)</text>
+<text x='605' y='430' text-anchor='middle' fill='#333'>4 H04 multi-axis +-18 deg</text>
+<rect x='80' y='50' width='600' height='360' fill='none' stroke='#333'/>
+<text x='380' y='458' text-anchor='middle'>real session (2026-11-09)</text>
+<text transform='translate(22,230) rotate(-90)' text-anchor='middle'>RMSE twin vs real [deg]</text>
+<rect x='95' y='346.325' width='55.2' height='63.675' fill='#0072B2'><title>old twin (4 ms) 1 H01 single axis +-4 deg: 0.0283</title></rect>
+<rect x='245' y='333.275' width='55.2' height='76.725' fill='#0072B2'><title>old twin (4 ms) 2 H01+H02 (held out): 0.0341</title></rect>
+<rect x='395' y='165.875' width='55.2' height='244.125' fill='#0072B2'><title>old twin (4 ms) 3 H03 multi-axis +-4 deg (held out): 0.1085</title></rect>
+<rect x='545' y='89.6' width='55.2' height='320.4' fill='#0072B2'><title>old twin (4 ms) 4 H04 multi-axis +-18 deg: 0.1424</title></rect>
+<rect x='696' y='60' width='14' height='14' fill='#0072B2'/>
+<text x='716' y='72'>old twin (4 ms)</text>
+<rect x='155' y='405.5' width='55.2' height='4.5' fill='#E69F00'><title>corrected twin (28 ms + 3 ms lag) 1 H01 single axis +-4 deg: 0.002</title></rect>
+<rect x='305' y='405.275' width='55.2' height='4.725' fill='#E69F00'><title>corrected twin (28 ms + 3 ms lag) 2 H01+H02 (held out): 0.0021</title></rect>
+<rect x='455' y='394.025' width='55.2' height='15.975' fill='#E69F00'><title>corrected twin (28 ms + 3 ms lag) 3 H03 multi-axis +-4 deg (held out): 0.0071</title></rect>
+<rect x='605' y='396.725' width='55.2' height='13.275' fill='#E69F00'><title>corrected twin (28 ms + 3 ms lag) 4 H04 multi-axis +-18 deg: 0.0059</title></rect>
+<rect x='696' y='82' width='14' height='14' fill='#E69F00'/>
+<text x='716' y='94'>corrected twin (28 ms + 3 ms lag)</text>
+<text x='80' y='496' font-size='11' fill='#555'>Same commands, model from sysid_from_bag --eval. Sessions 2 and 3 were not used for the fit.</text>
+</svg>

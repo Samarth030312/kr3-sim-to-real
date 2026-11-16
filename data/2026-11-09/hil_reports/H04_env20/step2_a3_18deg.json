@@ -1,0 +1,1 @@
+{"fault": "none", "joint": "joint_a3", "repeats": [{"v_at_fault": 0.2, "stopped": true, "stop_time_s": 0, "stop_distance_deg": 18.0022, "drift_deg": 0, "end_error_deg": 0.000133923, "faulted": false}, {"v_at_fault": 0.2, "stopped": true, "stop_time_s": 0, "stop_distance_deg": 18.0024, "drift_deg": 0, "end_error_deg": 6.6077e-05, "faulted": false}]}

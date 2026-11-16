@@ -1,0 +1,5 @@
+<!-- No end-effector -->
+<launch>
+  <arg name="robot_description"/>
+  <arg name="mode_params"/>
+</launch>

@@ -1,0 +1,7 @@
+# Ask the cell supervisor for a mode transition. Illegal transitions are refused.
+string target   # LINK_OK | SHADOW | ARMED | OFFLINE | SIM_ONLY  (MOVING/FAULT are internal)
+string reason   # who/why, logged with the transition (e.g. "operator confirms T1, zone clear")
+---
+bool accepted
+string mode     # mode after the request
+string message

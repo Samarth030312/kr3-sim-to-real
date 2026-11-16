@@ -1,0 +1,46 @@
+<!-- L2 protocol SIL: our C RSI simulator plays the KR C4, our C++ RSI hardware interface
+     (kr3_rsi/RsiHardwareInterface, selected in the xacro by mode:=rsisim) is the client.
+     Exactly the code path of mode:=real, with the controller replaced by kr3_rsi_sim on
+     127.0.0.1. The interface binds 0.0.0.0:client_port (59152; one per parallel job on a shared
+     HPC node) and answers whoever sent the state packet,
+     so the URDF's client_ip (172.31.1.101, the KLI address) does not have to exist here.
+
+     The controller is the clock: controller_manager runs with update_rate 1000 so its own
+     sleep never delays a reply; read() blocks on the socket and the loop runs at the RSI
+     cycle (250 Hz). Simulator statistics are written to $KR3_LOG_DIR (default /tmp) on exit.
+
+     Twin knobs (P4): lag_ms / delay_cycles = identified first-order lag and pure delay. The real
+     KR C4 (2026-11-09, C08): ~31 ms dead time in total -> rsi_delay_cycles:=6 rsi_lag_ms:=3
+     (this simulator adds its own 4 ms cycle). Defaults stay 0 so the protocol tests stay fast. -->
+<launch>
+  <arg name="robot_description"/>
+  <arg name="controllers"/>
+  <arg name="rsi_cycle_ms" default="4"/>
+  <arg name="rsi_lag_ms" default="0"/>
+  <arg name="rsi_delay_cycles" default="0"/>
+  <arg name="rsi_max_late" default="100"/>
+  <!-- L3 rehearsal: the controller-side settings of krc_files/kr3_rsi and the operator delay -->
+  <arg name="rsi_corr_limit" default="0"/>      <!-- AXISCORR +-deg around the start (kr3_rsi: 5), 0 = off -->
+  <arg name="rsi_corr_mon" default="0"/>        <!-- AXISCORRMON stop above this (kr3_rsi: 6), 0 = off -->
+  <arg name="rsi_start_delay_s" default="0"/>   <!-- launch -> RSI_ON (operator confirms the warning) -->
+  <arg name="rsi_late_mode" default="consecutive"/>  <!-- consecutive | total (stricter Timeout reading) -->
+  <arg name="rsi_drop_rate" default="0"/>      <!-- share of state packets lost on the way (lossy link) -->
+  <arg name="rsi_clock_ppm" default="0"/>      <!-- controller clock vs PC [ppm], > 0 = controller fast (crystal drift) -->
+
+  <executable cmd="$(find-pkg-prefix kr3_rsi)/lib/kr3_rsi/kr3_rsi_sim
+                   --client-ip 127.0.0.1 --client-port $(var client_port)
+                   --cycle-ms $(var rsi_cycle_ms) --lag-ms $(var rsi_lag_ms)
+                   --delay-cycles $(var rsi_delay_cycles) --max-late $(var rsi_max_late)
+                   --corr-limit $(var rsi_corr_limit) --corr-mon $(var rsi_corr_mon)
+                   --start-delay-s $(var rsi_start_delay_s) --late-mode $(var rsi_late_mode)
+                   --drop-rate $(var rsi_drop_rate) --clock-ppm $(var rsi_clock_ppm)
+                   --init 0,-90,90,0,90,0
+                   --stats $(env KR3_LOG_DIR /tmp)/kr3_rsi_sim_stats.txt"
+              name="kr3_rsi_sim" output="screen"/>
+
+  <node pkg="controller_manager" exec="ros2_control_node" output="screen">
+    <param name="robot_description" value="$(var robot_description)" type="str"/>
+    <param from="$(var controllers)"/>
+    <param from="$(find-pkg-share kr3_bringup)/config/rsi_loop.yaml"/>
+  </node>
+</launch>

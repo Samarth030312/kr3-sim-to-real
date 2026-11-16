@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>kr3_bringup</name>
+  <version>0.2.0</version>
+  <description>One XML launch file for every fidelity level (mode:=mock|gz|rsisim|real), controllers config and C++ end-to-end tests.</description>
+  <maintainer email="sambankar0303@gmail.com">Samarth Bankar</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>kr3_description</exec_depend>
+  <exec_depend>kr3_moveit_config</exec_depend>
+  <exec_depend>kr3_supervisor</exec_depend>
+  <exec_depend>kr3_gripper_sim</exec_depend>
+  <exec_depend>kr3_cell</exec_depend>
+  <exec_depend>kr3_gz</exec_depend>
+  <exec_depend>kr3_interfaces</exec_depend>
+  <exec_depend>kr3_metrics</exec_depend>
+  <exec_depend>kr3_rsi</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>joint_trajectory_controller</exec_depend>
+  <exec_depend>position_controllers</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>moveit_ros_move_group</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>launch_xml</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>moveit_servo</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <!-- L1 (mode:=gz) additionally needs ros_gz_sim, ros_gz_bridge and ign_ros2_control:
+       see docker/Dockerfile target 'sim-gz'. Not hard dependencies so L0 stays light. -->
+
+  <test_depend>yaml_cpp_vendor</test_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>rclcpp</test_depend>
+  <test_depend>rclcpp_action</test_depend>
+  <test_depend>geometry_msgs</test_depend>
+  <test_depend>sensor_msgs</test_depend>
+  <test_depend>std_srvs</test_depend>
+  <test_depend>tf2_ros</test_depend>
+  <test_depend>eigen</test_depend>
+  <test_depend>control_msgs</test_depend>
+  <test_depend>controller_manager_msgs</test_depend>
+  <test_depend>kr3_pick_place</test_depend>
+  <test_depend>kr3_metrics</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
