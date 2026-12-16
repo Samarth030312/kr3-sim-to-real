@@ -10,7 +10,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SIM="$HERE/../../scripts/sim.sh"
 TAG="${1:-$(date +%H%M%S)}"
-OUT="/runs/H03_$TAG"
+OUT="${KR3_H_OUT:-/runs/H03_$TAG}"  # KR3_H_OUT: campaigns write into their run dir
 BLOCKS="${KR3_H03_BLOCKS:-150:4.0:0.15:1 150:4.0:0.3:2}"
 R() { if [ -n "${KR3_DIRECT:-}" ]; then "$@"; else "$SIM" run "$@"; fi; }
 status() { R ros2 run kr3_tools kuka_cli status 2>/dev/null | awk '/^mode:/{print $2}'; }

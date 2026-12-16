@@ -52,6 +52,8 @@ static int run(int argc, char ** argv)
 {
   rclcpp::init(argc, argv);
   auto node = std::make_shared<rclcpp::Node>("pick_place");
+  // how long to wait for the supervisor to allow motion (L3: the operator starts RSI, then arms)
+  const double ready_timeout = node->declare_parameter<double>("ready_timeout_s", 60.0);
   const int trials = node->declare_parameter<int>("trials", 5);
   const int seed = node->declare_parameter<int>("seed", 1);
   const auto object_id = node->declare_parameter<std::string>("object_id", "block_2");
@@ -74,7 +76,7 @@ static int run(int argc, char ** argv)
   int rc = 1;
   try {
     app = std::make_unique<kr3_pick_place::PickPlace>(node, pcfg);
-    app->motion().wait_ready();
+    app->motion().wait_ready(ready_timeout);
     auto report = kr3_pick_place::run_trials(
       *app, trials, static_cast<unsigned>(seed), object_id, {0.28, 0.36, -0.05, 0.05},
       {0.20, 0.34, 0.25, 0.30}, 0.031,

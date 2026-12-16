@@ -61,6 +61,17 @@ int main()
   std::ifstream("/sys/class/net/" + iface + "/operstate") >> state;
   state == "up" ? pass("link up (" + iface + ")") : fail("link down / no interface " + iface);
 
+  // Without ip/ping every capture() is empty and the checks below would report nonsense (the
+  // "no default route" check even PASSED on empty output, #31): stop before the checks that need them.
+  for (const char * tool : {"ip", "ping"}) {
+    int tool_rc = 0;
+    kr3_tools::capture(std::string("command -v ") + tool + " 2>/dev/null", &tool_rc);
+    if (tool_rc != 0) {
+      fail(std::string("tool missing: ") + tool + " (install iproute2 / iputils-ping, or run on the host)");
+      return 1;
+    }
+  }
+
   contains(kr3_tools::capture("ip -4 addr show " + iface + " 2>/dev/null"), pc + "/16")
     ? pass("address " + pc + "/16") : fail("address " + pc + "/16 missing on " + iface);
   contains(kr3_tools::capture("ip route get " + krc + " 2>/dev/null"), "dev " + iface + " src " + pc)

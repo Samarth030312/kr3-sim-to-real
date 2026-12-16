@@ -70,7 +70,8 @@ static int run(int argc, char ** argv)
     ro.record_bag = record_bag;
     rec = std::make_unique<kr3_apps::TaskRecorder>(node, ro);
     auto log = [&node](const std::string & s) {RCLCPP_INFO(node->get_logger(), "%s", s.c_str());};
-    app->motion().wait_ready();
+    // how long to wait for the supervisor to allow motion (L3: the operator starts RSI, then arms)
+    app->motion().wait_ready(node->declare_parameter<double>("ready_timeout_s", 60.0));
     kr3_apps::HandlingReport rep;
     if (app_name == "palletizing") {
       kr3_apps::PalletizingConfig cfg;

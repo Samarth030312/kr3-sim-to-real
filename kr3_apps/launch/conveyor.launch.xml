@@ -12,6 +12,7 @@
   <arg name="experiment_id" default="E000_sessions"/>
   <arg name="run_app" default="true"/>
   <arg name="app_delay" default="0.0"/>  <!-- s after launch before the application starts (recordings) -->
+  <arg name="ready_timeout_s" default="60.0"/>  <!-- L3: time for RSI start + arming before the app gives up -->
   <arg name="parts" default="5"/>
   <!-- output pallet; parts must fit: parts <= rows * cols * layers -->
   <arg name="rows" default="2"/>
@@ -35,6 +36,7 @@
   </include>
   <node pkg="kr3_apps" exec="conveyor_sim" output="screen">
     <param from="$(find-pkg-share kr3_bringup)/config/mode_$(var mode).yaml"/>  <!-- L1: simulated time -->
+      <param name="ready_timeout_s" value="$(var ready_timeout_s)"/>
     <param from="$(find-pkg-share kr3_apps)/config/conveyor.yaml"/>
   </node>
   <timer period="$(var app_delay)">

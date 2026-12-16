@@ -22,6 +22,8 @@ static int run(int argc, char ** argv)
   rclcpp::init(argc, argv);
   const std::string process = KR3_PROCESS_NAME;
   auto node = std::make_shared<rclcpp::Node>(process == "weld" ? "welding" : "dispensing");
+  // how long to wait for the supervisor to allow motion (L3: the operator starts RSI, then arms)
+  const double ready_timeout = node->declare_parameter<double>("ready_timeout_s", 60.0);
   const auto job_file = node->declare_parameter<std::string>("job_file", "");
   const auto run_dir = node->declare_parameter<std::string>("run_dir", "");
   const bool record_bag = node->declare_parameter<bool>("record_bag", false);
@@ -53,7 +55,7 @@ static int run(int argc, char ** argv)
     ro.record_bag = record_bag;
     ro.extra_bag_topics = {job.params.io_topic + "|std_msgs/msg/Bool"};
     rec = std::make_unique<kr3_apps::TaskRecorder>(node, ro);
-    motion->wait_ready();
+    motion->wait_ready(ready_timeout);
     motion->ptp_joints(kr3_pick_place::kHome);
     engine = std::make_unique<kr3_apps::ProcessPath>(node, *motion, *rec, job.params);
     std::vector<kr3_apps::PathResult> results;

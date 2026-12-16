@@ -32,6 +32,8 @@ DATA="${KR3_DATA:-$([ -d /data/kr3 ] && echo /data/kr3 || echo "$HOME/kr3_data")
 cmd="${1:-}"; shift || true
 
 running() { docker ps -q --filter "name=^${NAME}$" | grep -q .; }
+# the container still exists (stopping: docker removes --rm containers after they exit)
+exists() { docker ps -aq --filter "name=^${NAME}$" | grep -q .; }
 
 container_env() {
   local sha
@@ -94,9 +96,10 @@ case "$cmd" in
       -w /ws "$image" bash -c "source /opt/ros/humble/setup.bash && source install/setup.bash && \
         exec ros2 launch $pkg $file ${args[*]}" >/dev/null
     # keep the whole launch output with the data: the container is removed when it stops
-    # (experiment.sh writes its own launch.log)
-    if [ -z "${KR3_EXPERIMENT:-}" ]; then
-      launch_log="$run_dir/launch_$(date +%H%M%S)_$mode.log"
+    # (experiment.sh writes its own launch.log and sets KR3_LAUNCH_LOG_BY_CALLER)
+    if [ -z "${KR3_LAUNCH_LOG_BY_CALLER:-}" ]; then
+      mkdir -p "$run_dir/${KR3_RUN_SUBDIR:-.}"
+      launch_log="$run_dir/${KR3_RUN_SUBDIR:-.}/launch_$(date +%H%M%S)_$mode.log"
       nohup docker logs -f "$NAME" >"$launch_log" 2>&1 &
       disown
     fi
@@ -127,6 +130,8 @@ case "$cmd" in
     docker exec "$NAME" pkill -INT -f "ros2 launch" || true
     for _ in $(seq 1 40); do running || break; sleep 1; done
     running && { echo "no clean shutdown after 40 s, stopping"; docker stop "$NAME" >/dev/null; }
+    # wait until the name is free: a launch right after stop failed with "name already in use" (C11)
+    for _ in $(seq 1 20); do exists || break; sleep 0.5; done
     echo "$NAME stopped"
     ;;
   logs)

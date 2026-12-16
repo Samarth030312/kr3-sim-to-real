@@ -55,7 +55,7 @@ mkdir -p "$RUNDIR"
 LOG="$RUNDIR/launch.log"
 LEDGER="$DAYDIR/ledger.csv"
 [ -f "$LEDGER" ] || echo "time,experiment,run_dir,mode,level,git_sha,status,reason,command,note" > "$LEDGER"
-export KR3_EXPERIMENT="$EXP" KR3_RUN_SUBDIR="$SUB"
+export KR3_EXPERIMENT="$EXP" KR3_RUN_SUBDIR="$SUB" KR3_LAUNCH_LOG_BY_CALLER=1
 
 sha="$(git -C "$REPO" rev-parse HEAD)"
 if [ -n "$(git -C "$REPO" status --porcelain --untracked-files=no)" ]; then

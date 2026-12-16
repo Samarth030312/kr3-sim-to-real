@@ -26,6 +26,7 @@
   <arg name="rsi_late_mode" default="consecutive"/>  <!-- consecutive | total (stricter Timeout reading) -->
   <arg name="rsi_drop_rate" default="0"/>      <!-- share of state packets lost on the way (lossy link) -->
   <arg name="rsi_clock_ppm" default="0"/>      <!-- controller clock vs PC [ppm], > 0 = controller fast (crystal drift) -->
+  <arg name="rsi_init" default="0,-90,90,0,90,0"/>  <!-- joint position [deg] at RSI_ON = the KRL start position (kr3_rsi, kr3_rsi20: HOME; kr3_rsi60: CELL_CENTER -20,-52,95,-9,47,-15) -->
 
   <executable cmd="$(find-pkg-prefix kr3_rsi)/lib/kr3_rsi/kr3_rsi_sim
                    --client-ip 127.0.0.1 --client-port $(var client_port)
@@ -34,7 +35,7 @@
                    --corr-limit $(var rsi_corr_limit) --corr-mon $(var rsi_corr_mon)
                    --start-delay-s $(var rsi_start_delay_s) --late-mode $(var rsi_late_mode)
                    --drop-rate $(var rsi_drop_rate) --clock-ppm $(var rsi_clock_ppm)
-                   --init 0,-90,90,0,90,0
+                   --init $(var rsi_init)
                    --stats $(env KR3_LOG_DIR /tmp)/kr3_rsi_sim_stats.txt"
               name="kr3_rsi_sim" output="screen"/>
 

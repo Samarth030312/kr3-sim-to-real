@@ -1,0 +1,9 @@
+# Real cell around the KR 3 R540, measured on the smartPAD: tool 0, base 0, Actual position >
+# Cartesian [mm] (P1: equals the URDF base frame to 0.01 mm). Jog the flange close to, never onto,
+# two opposite corners of every obstacle within 700 mm of the A1 axis. Tape measure from the base
+# axis is fine for corners out of reach (+-10 mm). One line per obstacle:
+# id,x1,y1,z1,x2,y2,z2
+# The robot's own mounting plate / table top under the base: measure its top surface height (z2)
+# at two corners in front of and beside the base. Example lines (replace, then delete these):
+# table,-300,-450,-40,750,450,0
+# fence_front,800,-600,-40,820,600,1200

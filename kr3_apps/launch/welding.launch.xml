@@ -12,6 +12,7 @@
   <arg name="experiment_id" default="E000_sessions"/>
   <arg name="run_app" default="true"/>
   <arg name="app_delay" default="0.0"/>  <!-- s after launch before the application starts (recordings) -->
+  <arg name="ready_timeout_s" default="60.0"/>  <!-- L3: time for RSI start + arming before the app gives up -->
   <arg name="record_bag" default="false"/>
   <arg name="run_dir" default=""/>
   <arg name="job_file" default="$(find-pkg-share kr3_apps)/config/welding_job.yaml"/>
@@ -32,6 +33,7 @@
   <timer period="$(var app_delay)">
     <node pkg="kr3_apps" exec="welding" output="screen" if="$(var run_app)">
       <param from="$(find-pkg-share kr3_bringup)/config/mode_$(var mode).yaml"/>  <!-- L1: simulated time -->
+      <param name="ready_timeout_s" value="$(var ready_timeout_s)"/>
       <param name="job_file" value="$(var job_file)"/>
       <param name="record_bag" value="$(var record_bag)"/>
       <param name="run_dir" value="$(var run_dir)"/>

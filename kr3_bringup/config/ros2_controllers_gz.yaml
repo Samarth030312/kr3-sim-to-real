@@ -21,17 +21,21 @@ joint_trajectory_controller:
     joints: [joint_a1, joint_a2, joint_a3, joint_a4, joint_a5, joint_a6]
     # L1 servo model (ADR-0007): the trajectory controller drives the joint velocity, Gazebo
     # applies it within the URDF effort and velocity limits. Command = ff * v_ref + p * e, so a
-    # constant-speed move lags by tau = (1 - ff) / p. Prior: tau = 8 ms (2 RSI cycles):
-    # ff 0.6, p 50 1/s; the discrete loop factor 1 - p * 4 ms = 0.8 (stable, no overshoot).
-    # P4 replaces tau with the real arm's value measured by kr3_metrics/tracking_from_bag.
+    # constant-speed move lags by tau = (1 - ff) / p.
+    # P4 (2026-12-16): tau = the real KR C4's measured lag, 30.8 ms (C08: tracking_from_bag over
+    # the real sessions of 2026-11-09, 29.8-31.4 ms on every axis, speed and load).
+    # p 32 1/s, ff 0 -> tau 31.25 ms; the discrete loop factor 1 - p * 4 ms = 0.872 (stable, no
+    # overshoot). No feed-forward: the real arm is a dead time in the command path with a stiff
+    # servo behind it, so disturbances (gravity, contact) are rejected at the full gain.
+    # The previous prior was 8 ms (ff 0.6, p 50).
     command_interfaces: [velocity]
     gains:
-      joint_a1: {p: 50.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.6}
-      joint_a2: {p: 50.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.6}
-      joint_a3: {p: 50.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.6}
-      joint_a4: {p: 50.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.6}
-      joint_a5: {p: 50.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.6}
-      joint_a6: {p: 50.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.6}
+      joint_a1: {p: 32.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.0}
+      joint_a2: {p: 32.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.0}
+      joint_a3: {p: 32.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.0}
+      joint_a4: {p: 32.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.0}
+      joint_a5: {p: 32.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.0}
+      joint_a6: {p: 32.0, i: 0.0, d: 0.0, i_clamp: 0.0, ff_velocity_scale: 0.0}
     # end of the L1-specific block
     state_interfaces: [position, velocity]
     state_publish_rate: 100.0

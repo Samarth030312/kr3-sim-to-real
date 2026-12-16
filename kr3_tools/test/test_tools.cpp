@@ -89,6 +89,17 @@ TEST(NetCheck, FailsCleanlyWithoutRobot)
   EXPECT_NE(out.find("link down / no interface kr3-no-such-if0"), std::string::npos);
 }
 
+TEST(NetCheck, MissingToolsStopTheCheckLoudly)
+{
+  // #31: without ip/ping every later check ran on empty output (one even PASSED)
+  int rc = -1;
+  const std::string out = kr3_tools::capture(
+    "env PATH=/nonexistent KUKA_IF=kr3-no-such-if0 " + std::string(NET_EXE) + " 2>&1", &rc);
+  EXPECT_EQ(rc, 1) << out;
+  EXPECT_NE(out.find("tool missing: ip"), std::string::npos) << out;
+  EXPECT_EQ(out.find("PASS"), std::string::npos) << out;
+}
+
 TEST(NetCheck, RefusesShellInjection)
 {
   int rc = -1;
@@ -147,4 +158,35 @@ TEST(StlInfo, RejectsNonStl)
   EXPECT_EQ(rc, 2);
   kr3_tools::capture(std::string(STL_EXE) + " 2>&1", &rc);
   EXPECT_EQ(rc, 1);
+}
+
+TEST(CellClearance, CornersBecomeBoxesInMetres)
+{
+  const std::string csv = tmp("corners.csv");
+  {
+    std::ofstream f(csv);
+    f << "# id,x1,y1,z1,x2,y2,z2 [mm], smartPAD tool 0 base 0\n"
+      << "fence_front,700,-400,0,720,400,900\n"
+      << "box_left,300,250,-20,100,450,180\n";
+  }
+  int rc = -1;
+  const std::string out = kr3_tools::capture(std::string(CLEAR_EXE) + " --from-corners " + csv + " 2>&1", &rc);
+  EXPECT_EQ(rc, 0) << out;
+  EXPECT_NE(out.find("{id: fence_front, type: box, size: [0.020, 0.800, 0.900], position: [0.710, 0.000, 0.450]}"),
+            std::string::npos) << out;
+  // corners in any order: size from the absolute difference
+  EXPECT_NE(out.find("{id: box_left, type: box, size: [0.200, 0.200, 0.200], position: [0.200, 0.350, 0.080]}"),
+            std::string::npos) << out;
+}
+
+TEST(CellClearance, RejectsBadInput)
+{
+  int rc = -1;
+  kr3_tools::capture(std::string(CLEAR_EXE) + " 2>&1", &rc);
+  EXPECT_EQ(rc, 1);
+  const std::string csv = tmp("bad_corners.csv");
+  { std::ofstream f(csv); f << "table,1,2,3\n"; }
+  const std::string out = kr3_tools::capture(std::string(CLEAR_EXE) + " --from-corners " + csv + " 2>&1", &rc);
+  EXPECT_EQ(rc, 1);
+  EXPECT_NE(out.find("need id + 6 numbers"), std::string::npos) << out;
 }

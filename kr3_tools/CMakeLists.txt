@@ -46,11 +46,18 @@ find_package(controller_manager_msgs REQUIRED)
 find_package(kr3_metrics REQUIRED)
 add_executable(pose_sweep src/pose_sweep.cpp)
 ament_target_dependencies(pose_sweep rclcpp rclcpp_action control_msgs sensor_msgs)
+find_package(rosbag2_cpp REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(yaml_cpp_vendor REQUIRED)
+find_package(yaml-cpp REQUIRED)
+add_executable(cell_clearance src/cell_clearance.cpp)
+target_link_libraries(cell_clearance kr3_common::kr3_common kr3_metrics::kr3_metrics yaml-cpp)
+ament_target_dependencies(cell_clearance rclcpp rosbag2_cpp sensor_msgs std_msgs)
 add_executable(fault_inject src/fault_inject.cpp)
 target_link_libraries(fault_inject kr3_metrics::kr3_metrics)
 ament_target_dependencies(fault_inject rclcpp rclcpp_action control_msgs controller_manager_msgs sensor_msgs kr3_interfaces)
 
-install(TARGETS fk_validate kuka_cli kuka_net_check stl_info compute_collision_matrix teleop_keyboard fault_inject pose_sweep
+install(TARGETS fk_validate kuka_cli kuka_net_check stl_info compute_collision_matrix teleop_keyboard fault_inject pose_sweep cell_clearance
   DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY examples DESTINATION share/${PROJECT_NAME})
 
@@ -62,8 +69,9 @@ if(BUILD_TESTING)
     FK_EXE="$<TARGET_FILE:fk_validate>"
     CLI_EXE="$<TARGET_FILE:kuka_cli>"
     NET_EXE="$<TARGET_FILE:kuka_net_check>"
-    STL_EXE="$<TARGET_FILE:stl_info>")
-  add_dependencies(test_tools fk_validate kuka_cli kuka_net_check stl_info)
+    STL_EXE="$<TARGET_FILE:stl_info>"
+    CLEAR_EXE="$<TARGET_FILE:cell_clearance>")
+  add_dependencies(test_tools fk_validate kuka_cli kuka_net_check stl_info cell_clearance)
 endif()
 
 ament_package()

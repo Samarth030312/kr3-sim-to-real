@@ -49,8 +49,8 @@ gantt
 - [x] **P2 (L0 part)** fresh build + all L0 tests green (`scripts/test_all.sh`)
 - [x] **P2 (L2)** same launch with `mode:=rsisim` (end-to-end test with fault injection)
 - [x] **P2 (L1)** same launch with `mode:=gz`: C01 15/15 valid on L0/L1/L2 (`experiments/campaigns/C01_report.md`), `test_l1_supervisor_gate` 7/7
-- [ ] **P3** latency report: p99 jitter < 1 ms (10 min); 5 sessions with 0 unexplained stops; failure-mode tests documented
-- [ ] **P4** `twin_report.md` with RMSE per joint before/after model correction - L2 part done: `experiments/campaigns/C08_twin_identification.md` (twin vs real 0.0008-0.0071 deg RMS on held-out sessions, before 0.027-0.142 deg); open: the same for L1 (Gazebo servo model)
+- [ ] **P3** latency report: p99 jitter < 1 ms (10 min); 5 sessions with 0 unexplained stops; failure-mode tests documented - pre-checks: C04 E550 p99 0.26 ms, C10 E1050 p99 0.36 ms with the twin; faults rehearsed at 0.5 rad/s (C10); open: 5 sessions on the arm
+- [x] **P4** RMSE per joint before/after model correction, on held-out real sessions: L2 twin `experiments/campaigns/C08_twin_identification.md` (0.0008-0.0071 deg, before 0.027-0.142 deg) and C09 (`experiments/campaigns/C09_report.md`, 2026-12-16): the real sessions replayed at L1 and L2, L2 at the fit floor (max 0.0064 vs 0.0062 deg), L1 servo 31.25 ms max 0.0121 deg (criterion < 0.2 deg RMS)
 - [x] **P5 (simulation)** 200 randomized trials at L1 >= 95 %: 200/200 (C01 E210_pick200_L1, seed 210)
 - [ ] **P5 (gripper)** `gripper_selection.md`
 - [ ] **P6** (started 2026-11-09: shadow, first motion, fault stops on steel, automatic-mode RSI campaigns) 100 ghost picks at T1, TCP +-1 mm, recorded bags + `hil_report.md` (data, no video)

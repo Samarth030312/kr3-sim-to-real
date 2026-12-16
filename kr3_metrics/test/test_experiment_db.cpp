@@ -4,6 +4,10 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <string>
+#include <system_error>
+
+#include <unistd.h>
 
 #include "kr3_metrics/experiment_db.hpp"
 
@@ -12,9 +16,31 @@ using namespace kr3_metrics;
 
 namespace
 {
+// Every write is a SQLite transaction with fsync. On the cell PC's 5400 rpm disk that made this
+// suite take 32-38 s (0.04 s of CPU) and time out under load with sanitizers, so the databases
+// live in RAM (/dev/shm) when it exists; TEST_TMPDIR still wins. Durability is not under test.
+fs::path temp_base()
+{
+  const char * env = std::getenv("TEST_TMPDIR");
+  if (env != nullptr && *env != '\0') return env;
+  std::error_code ec;
+  if (fs::is_directory("/dev/shm", ec)) return fs::path("/dev/shm") / ("kr3_test_" + std::to_string(::getpid()));
+  return ::testing::TempDir();
+}
+
+// Removes this process's /dev/shm directory when the test binary exits (RAM is not a scratch disk).
+struct ShmCleanup
+{
+  ~ShmCleanup()
+  {
+    std::error_code ec;
+    fs::remove_all(fs::path("/dev/shm") / ("kr3_test_" + std::to_string(::getpid())), ec);
+  }
+} const shm_cleanup;
+
 fs::path fresh_dir(const std::string & name)
 {
-  const fs::path p = fs::path(::testing::TempDir()) / name;
+  const fs::path p = temp_base() / name;
   fs::remove_all(p);
   fs::create_directories(p);
   return p;

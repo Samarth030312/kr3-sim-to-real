@@ -6,9 +6,13 @@ on:
   push:
     branches: [main]
   pull_request:
+concurrency:  # a newer push to the same pull request replaces the older, still running one
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 jobs:
   build-test:
     runs-on: ubuntu-22.04
+    timeout-minutes: 45
     container: moveit/moveit2:humble-release
     env:
       ROS_DOMAIN_ID: 77
@@ -46,6 +50,7 @@ jobs:
   # C++ memory/UB safety net: unit tests under AddressSanitizer + UndefinedBehaviorSanitizer.
   sanitizers:
     runs-on: ubuntu-22.04
+    timeout-minutes: 45
     container: moveit/moveit2:humble-release
     steps:
       - uses: actions/checkout@v4
@@ -73,6 +78,7 @@ jobs:
   # Any finding fails the job; deliberate exceptions carry NOLINT / cppcheck-suppress with a reason.
   static-analysis:
     runs-on: ubuntu-22.04
+    timeout-minutes: 45
     container: moveit/moveit2:humble-release
     steps:
       - uses: actions/checkout@v4

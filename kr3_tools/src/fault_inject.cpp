@@ -17,7 +17,9 @@
 // rest, recovers (acknowledge, re-arm) and alternates the direction.
 //
 // Parameters: fault, joint (joint_a1), speed (0.5), accel (2.0), travel (1.0), repeats (3),
-// report_file (JSON), db / experiment_id (experiment DB, one run per session via /cell/session).
+// return_to_start (true: after every faulted repeat the axis returns, fault-free, to where the
+// session started, so repeats never walk out of the RSI envelope), report_file (JSON),
+// db / experiment_id (experiment DB, one run per session via /cell/session).
 // Metrics per repeat and mean/max over repeats; units rad, s, deg.
 #include <algorithm>
 #include <chrono>
@@ -182,6 +184,21 @@ public:
     return fjt_->async_send_goal(g);
   }
 
+  // fault-free trapezoidal move of joint_ back to `target` (rad); true when it ends within 0.1 deg
+  bool return_to(double target, double speed, double accel)
+  {
+    const double travel = target - positions().at(joint_);
+    if (std::abs(travel) < 1e-4) return true;
+    double t_const = 0.0;
+    auto gh = start_move(travel, speed, accel, &t_const);
+    if (gh.wait_for(5s) != std::future_status::ready || !gh.get()) return false;
+    auto res = fjt_->async_get_result(gh.get());
+    const double t_profile = 2.0 * speed / accel + std::abs(travel) / speed;
+    if (res.wait_for(std::chrono::duration<double>(t_profile + 10.0)) != std::future_status::ready) return false;
+    std::this_thread::sleep_for(1000ms);
+    return std::abs(positions().at(joint_) - target) * kDeg < 0.1;
+  }
+
   Repeat run_once(const std::string & fault, double travel, double speed, double accel, double fault_after)
   {
     Repeat r;
@@ -290,6 +307,8 @@ static int run(int argc, char ** argv)
   const double travel = node->declare_parameter<double>("travel", 1.0);
   const double fault_after = node->declare_parameter<double>("fault_after", 0.3);
   const int repeats = node->declare_parameter<int>("repeats", 3);
+  // faults only: return to the start position after every repeat (keeps the RSI envelope)
+  const bool return_to_start = node->declare_parameter<bool>("return_to_start", true);
   const auto report = node->declare_parameter<std::string>("report_file", "");
   const auto db_param = node->declare_parameter<std::string>("db", "");
   // NOLINTNEXTLINE(concurrency-mt-unsafe): read-only environment (no setenv/putenv in the code)
@@ -320,10 +339,19 @@ static int run(int argc, char ** argv)
       throw std::runtime_error("speed " + std::to_string(speed) + " rad/s above the supervisor limit");
     }
     std::this_thread::sleep_for(1500ms);
+    // Faults stop the arm part-way; without a return the next repeat started from there and the
+    // alternating moves walked out of the RSI envelope on the real arm (2026-11-09). So every
+    // faulted repeat starts at the session's start position: return there (fault-free) after it.
+    const double q_home = fi->positions().at(joint);
+    double excursion = 0.0;
     std::vector<Repeat> rs;
     for (int k = 0; k < repeats && rclcpp::ok(); ++k) {
       const double dir = (k % 2 == 0) ? 1.0 : -1.0;
       rs.push_back(fi->run_once(fault, dir * travel, speed, accel, fault_after));
+      excursion = std::max(excursion, std::abs(fi->positions().at(joint) - q_home));
+      if (fault != "none" && return_to_start && !fi->return_to(q_home, speed, accel)) {
+        throw std::runtime_error("could not return to the start position");
+      }
       const auto & r = rs.back();
       RCLCPP_INFO(node->get_logger(), "%s %d/%d: v %.3f rad/s, stopped %d after %.3f s over %.3f deg, drift %.4f deg%s",
                   fault.c_str(), k + 1, repeats, r.v_at_fault, r.stopped, r.stop_time_s,
@@ -358,6 +386,7 @@ static int run(int argc, char ** argv)
     m["stop_distance_mean_deg"] = sd / n;
     m["stop_distance_max_deg"] = sd_max;
     m["drift_max_deg"] = dr_max;
+    m["max_excursion_deg"] = excursion * kDeg;  // furthest from the start position: RSI envelope use
     if (fault == "none") {
       double ee = 0;
       for (const auto & r : rs) ee = std::max(ee, r.end_error_rad * kDeg);
@@ -377,7 +406,8 @@ static int run(int argc, char ** argv)
           << ", \"drift_deg\": " << r.drift_rad * kDeg << ", \"end_error_deg\": " << r.end_error_rad * kDeg
           << ", \"faulted\": " << (r.faulted ? "true" : "false") << "}";
       }
-      f << "]}\n";
+      f << "], \"max_excursion_deg\": " << excursion * kDeg << ", \"return_to_start\": "
+        << (return_to_start ? "true" : "false") << "}\n";
     }
     if (const auto db = kr3_metrics::experiment_db_path(db_param); !db.empty()) {
       kr3_metrics::AppRunRecord rec;

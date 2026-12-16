@@ -214,7 +214,22 @@ StopStats analyze_stop(const std::vector<double> & t, const std::vector<double> 
   // speed at the request: from the last two samples before it. A central difference at i0 spans
   // the stop itself when the arm halts within one sample (L1: 0.5 rad/s to rest in 4 ms) and
   // reported half the speed (0.267 instead of 0.5 rad/s).
-  s.v_at_request = i0 >= 2 ? std::abs((q[i0 - 1] - q[i0 - 2]) / (t[i0 - 1] - t[i0 - 2])) : std::abs(vel(i0));
+  // Least-squares slope over the last (up to) 5 samples before it (20 ms at 4 ms): the stamps are
+  // packet arrival times with ~0.5 ms jitter, which made one 4 ms difference +-12 % noisy (#29);
+  // exact for constant speed.
+  if (i0 >= 2) {
+    const size_t a = i0 >= 5 ? i0 - 5 : 0;
+    const double n = static_cast<double>(i0 - a);
+    double st = 0.0, sq = 0.0, stt = 0.0, stq = 0.0;
+    for (size_t k = a; k < i0; ++k) {
+      const double tk = t[k] - t[a];  // shifted for conditioning
+      st += tk; sq += q[k]; stt += tk * tk; stq += tk * q[k];
+    }
+    const double den = n * stt - st * st;
+    s.v_at_request = den > 0.0 ? std::abs((n * stq - st * sq) / den) : std::abs(vel(i0));
+  } else {
+    s.v_at_request = std::abs(vel(i0));
+  }
   // q at t0 by linear interpolation between i0-1 and i0
   const double w = (t0 - t[i0 - 1]) / (t[i0] - t[i0 - 1]);
   const double q0 = q[i0 - 1] + w * (q[i0] - q[i0 - 1]);

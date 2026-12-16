@@ -148,3 +148,22 @@ TEST(Metrics, StopAnalysisSpeedWhenTheStopFallsWithinOneSample)
   EXPECT_LE(s.stop_time_s, 0.008);
   EXPECT_NEAR(s.stop_distance, 0.00015, 1e-5);  // 0.3 ms at 0.5 rad/s, from the interpolated q(t0)
 }
+
+TEST(Metrics, StopSpeedRobustToArrivalJitter)
+{
+  // #29: positions on the controller's exact 4 ms grid at 0.05 rad/s, stamps = arrival time with
+  // +-0.5 ms jitter (worst case: alternating). One 4 ms difference is off by up to 25 %; the
+  // 5-sample fit must stay within 5 %.
+  std::vector<double> t, q;
+  const double v = 0.05;
+  for (int k = 0; k < 200; ++k) {
+    const double grid = 0.004 * k;
+    const double moving = std::min(grid, 0.5);  // stops at 0.5 s
+    q.push_back(v * moving);
+    t.push_back(grid + ((k % 2) ? 0.0005 : -0.0005));
+  }
+  for (const double t0 : {0.2001, 0.2041, 0.3003}) {
+    const auto s = kr3_metrics::analyze_stop(t, q, t0);
+    EXPECT_NEAR(s.v_at_request, v, 0.05 * v) << "t0 " << t0;
+  }
+}

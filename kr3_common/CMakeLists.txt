@@ -16,7 +16,8 @@ find_package(TinyXML2 REQUIRED)
 add_library(${PROJECT_NAME} SHARED
   src/kuka_frames.cpp
   src/urdf_kinematics.cpp
-  src/fk_validation.cpp)
+  src/fk_validation.cpp
+  src/clearance.cpp)
 target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
@@ -36,6 +37,8 @@ if(BUILD_TESTING)
   target_link_libraries(test_urdf_kinematics ${PROJECT_NAME})
   ament_add_gtest(test_fk_validation test/test_fk_validation.cpp)
   target_link_libraries(test_fk_validation ${PROJECT_NAME})
+  ament_add_gtest(test_clearance test/test_clearance.cpp)
+  target_link_libraries(test_clearance ${PROJECT_NAME})
 endif()
 
 ament_package()

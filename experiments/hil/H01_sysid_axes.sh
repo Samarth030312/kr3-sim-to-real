@@ -12,7 +12,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SIM="$HERE/../../scripts/sim.sh"
 TAG="${1:-$(date +%H%M%S)}"
-OUT="/runs/H01_$TAG"                      # inside the container (= the session's run dir)
+OUT="${KR3_H_OUT:-/runs/H01_$TAG}"   # inside the container; KR3_H_OUT: campaigns write into their run dir
 TRAVEL=0.0698                             # 4 deg: inside the 5 deg driver and AXISCORR envelope
 REPEATS=4
 SPEEDS="${KR3_H01_SPEEDS:-0.05:0.5 0.1:1.0 0.2:2.0}"   # speed [rad/s] : accel [rad/s^2]; 4 deg needs a > 2 v^2 / 0.0698
