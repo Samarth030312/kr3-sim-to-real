@@ -92,16 +92,16 @@ between the two without changing.
 ```mermaid
 flowchart LR
   subgraph apps["Applications (unchanged at every level)"]
-    A1[pick-and-place] --- A2[palletizing] --- A3[conveyor] --- A4[welding / dispensing] --- A5[teleop]
+    A1[pick-and-place] --- A2[palletizing] --- A3[conveyor] --- A4["welding / dispensing"] --- A5[teleop]
   end
-  apps --> M[MoveIt 2 / Servo]
+  apps --> M["MoveIt 2 / Servo"]
   M --> J[joint trajectory controller]
   S[cell supervisor<br/>modes, watchdog, speed limit] -. gates .-> J
   J --> H{ros2_control<br/>hardware interface}
-  H -->|mode:=mock| L0[L0 mock arm]
-  H -->|mode:=gz| L1[L1 Gazebo physics]
-  H -->|mode:=rsisim| L2[L2 RSI driver + KR C4 protocol simulator]
-  H -->|mode:=real| L3[L3 RSI driver + real KR C4]
+  H -->|"mode:=mock"| L0[L0 mock arm]
+  H -->|"mode:=gz"| L1[L1 Gazebo physics]
+  H -->|"mode:=rsisim"| L2[L2 RSI driver + KR C4 protocol simulator]
+  H -->|"mode:=real"| L3[L3 RSI driver + real KR C4]
   R[(session bags + experiment DB<br/>commit, model and config hashes)] -.-> H
 ```
 

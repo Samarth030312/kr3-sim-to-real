@@ -8,15 +8,15 @@ the off-site copy.
 
 ```mermaid
 flowchart LR
-  A[scripts/sim.sh launch ...] --> B[cell_recorder<br/>session bag .mcap]
-  A --> C[apps: pick_place, palletizing,<br/>conveyor_pick, welding, dispensing]
-  C --> D[report JSON / samples CSV / app bag]
+  A["scripts/sim.sh launch ..."] --> B[cell_recorder<br/>session bag .mcap]
+  A --> C["apps: pick_place, palletizing,<br/>conveyor_pick, welding, dispensing"]
+  C --> D["report JSON / samples CSV / app bag"]
   B --> E[(experiments.db<br/>SQLite)]
   C --> E
   E --> F[/data/kr3/runs/&lt;class&gt;/&lt;date&gt;/]
   D --> F
   B --> F
-  F -->|systemd timer, every 10 min,<br/>rclone copy (never deletes)| G[(Google Drive<br/>kr3-data/)]
+  F -->|"systemd timer, every 10 min,<br/>rclone copy (never deletes)"| G[("Google Drive<br/>kr3-data/")]
   E --> H[daily report<br/>lab notebook]
 ```
 

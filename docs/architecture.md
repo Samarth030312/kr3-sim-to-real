@@ -8,20 +8,20 @@ Only the ros2_control hardware plugin changes (launch argument `mode`).
 ```mermaid
 flowchart LR
     subgraph L0["L0 Pure SIL (mode:=mock) - tested in CI"]
-      A0[MoveIt 2 / apps] --> B0[ros2_control<br/>mock_components]
+      A0["MoveIt 2 / apps"] --> B0[ros2_control<br/>mock_components]
     end
     subgraph L1["L1 Physics SIL (mode:=gz)"]
-      A1[MoveIt 2 / apps] --> B1[ign_ros2_control<br/>Gazebo Fortress]
+      A1["MoveIt 2 / apps"] --> B1[ign_ros2_control<br/>Gazebo Fortress]
     end
     subgraph L2["L2 Protocol SIL (mode:=rsisim) - tested in CI"]
-      A2[MoveIt 2 / apps] --> B2[kr3_rsi driver (C++)] -->|UDP XML 4 ms| C2[kr3_rsi_sim (C)]
+      A2["MoveIt 2 / apps"] --> B2["kr3_rsi driver (C++)"] -->|UDP XML 4 ms| C2["kr3_rsi_sim (C)"]
     end
     subgraph L3["L3 Controller-in-the-loop (mode:=real)"]
-      A3[MoveIt 2 / apps] --> B3[kr3_rsi driver (C++)] -->|UDP 4 ms, wired| C3[KR C4 + KR3<br/>T1, reduced speed]
-      C3 -.joint states.-> D3[Twin: virtual objects,<br/>virtual gripper]
+      A3["MoveIt 2 / apps"] --> B3["kr3_rsi driver (C++)"] -->|UDP 4 ms, wired| C3[KR C4 + KR3<br/>T1, reduced speed]
+      C3 -.joint states.-> D3["Twin: virtual objects,<br/>virtual gripper"]
     end
     subgraph L4["L4 Full HIL"]
-      A4[same stack] --> B4[driver] --> C4[KR C4 + KR3] --> E4[Real gripper via KR C4 I/O]
+      A4[same stack] --> B4[driver] --> C4[KR C4 + KR3] --> E4["Real gripper via KR C4 I/O"]
     end
     L0 ==> L1 ==> L2 ==> L3 ==> L4
 ```
@@ -49,18 +49,18 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    vg[virtual_gripper] -->|/apply_planning_scene| mg[move_group]
-    vg -->|finger /joint_states| js
+    vg[virtual_gripper] -->|"/apply_planning_scene"| mg[move_group]
+    vg -->|"finger /joint_states"| js
     sup[cell_supervisor] -->|switch_controller| cm[controller_manager<br/>+ hardware plugin]
     mg -->|FollowJointTrajectory| cm
-    servo[servo_node] -->|/forward_position_controller/commands| cm
+    servo[servo_node] -->|"/forward_position_controller/commands"| cm
     cm --> js[/joint_states/]
     js --> rsp[robot_state_publisher] --> tf[/tf/]
     js --> sup
     js --> tm[twin_metrics]
     real[/real/joint_states/] --> tm
     sup --> st[/cell/status/]
-    st --> app[pick_place / HMI]
+    st --> app["pick_place / HMI"]
 ```
 
 ## Cell supervisor
