@@ -74,6 +74,19 @@ simulated arm in 6-13 ms; the real KR C4 needs 34 ms at 0.05 rad/s and 56 ms at 
 (stop distance grows with speed squared: the controller's braking ramp)
 ([session report](experiments/sessions/2026-11-09_L3_first_session.md)).
 
+## HPC and CUDA
+
+The digital twin has two unknown constants: the KR C4's dead time and its first-order lag. They
+are found, not guessed, by a grid search over (delay, lag) — every candidate pair is scored by the
+tracking RMSE it produces against the recorded commands and positions, and the pair with the
+smallest error is kept. The search is written as a CUDA kernel: one GPU thread evaluates one
+(delay, lag) candidate, so the whole grid is swept in parallel, while a CPU reference computes the
+same grid serially. The two agree to **2e-17** — the GPU result *is* the CPU result, not an
+approximation of it — so the kernel is trusted for the large sweeps. These sweeps and the
+simulation campaigns run in Apptainer containers under Slurm on a university HPC cluster; the same
+recorded bags and git commits feed both the cluster runs and the desktop ones, so a result moves
+between the two without changing.
+
 ## How it is built
 
 ```mermaid
@@ -106,7 +119,8 @@ flowchart LR
 
 - **Fidelity ladder with gates.** L0 mock → L1 physics → L2 protocol → L3 real controller → L4 real
   gripper. A phase starts on the arm only after its simulation twin passed
-  ([roadmap](docs/roadmap.md)).
+  ([roadmap](docs/roadmap.md)). The next rung, L4 — a custom end-effector for the cell — is in
+  progress in a separate repository, not yet public, and follows the same measured workflow.
 - **No tick without evidence.** Every gate names the committed file that proves it.
 - **Every run recorded**: MCAP bags and an SQLite experiment database tied by run id, with the git
   commit, URDF hash and controller-config hash; failed setups are flagged, not averaged.
